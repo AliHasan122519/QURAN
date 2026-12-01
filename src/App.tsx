@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Calculator, Download } from 'lucide-react';
 import { ICONS } from './components/icons';
 import { ThemeToggle } from './components/ThemeToggle';
 import { UpdateDialog } from './components/UpdateDialog';
@@ -14,6 +14,7 @@ import { Engine } from './lib/engine';
 import { loadContent, loadTab, loadContentFile, prefetch, checkForUpdate, type Content } from './lib/data';
 import type { Doc, Kind, Manifest, SourceId } from './lib/types';
 import { SearchPanel, type SourceState } from './components/SearchPanel';
+import { AbjadPanel } from './components/AbjadPanel';
 
 /** every dream with a named interpreter: the list of the books, and the Qur'an's and the Sunnah's own dreams of the second list (the passages of the books it repeats are not counted twice) */
 const dreamsOf = (lists: Record<string, Doc[]>): Doc[] => [...(lists.ruaa ?? []), ...(lists.anbiya ?? []).filter((d) => /^(?:القرآن|الجامع)/.test(d.source ?? ''))];
@@ -58,7 +59,7 @@ export function App() {
           const docs = await loadTab(t, c);
           if (dead) return;
           if (!docs) { set('absent'); continue; }
-          if (t.drawer) { setLists((p) => ({ ...p, [t.id]: docs })); performance.mark('tab:' + t.id); set('ready'); continue; }      // not searched with the tabs: shown by the side menu
+          if (t.drawer || t.card === 'abjad') { setLists((p) => ({ ...p, [t.id]: docs })); performance.mark('tab:' + t.id); set('ready'); continue; }      // not searched with the tabs: shown by the side menu
           await eng.addSource(t.id, docs, t.kind, { refFirst: t.card === 'meaning', smart: t.smart, cap: t.card === 'verse' ? 200 : undefined }); await eng.finalize(); performance.mark('tab:' + t.id); set('ready');
         } catch { set('error'); }
       }
@@ -119,7 +120,7 @@ export function App() {
 
       <section className="sheet">
         <div className="tabs" role="tablist" aria-label="مصادر البحث">
-          {tabs.map(({ id, label, kind }) => { const Icon = ICONS[kind]; return (
+          {tabs.map(({ id, label, kind, card }) => { const Icon = card === 'abjad' ? Calculator : ICONS[kind]; return (
             <button key={id} role="tab" id={`tab-${id}`} aria-selected={tab === id} aria-controls={`panel-${id}`} data-state={tab === id ? 'active' : 'inactive'} className="tab" onClick={() => setTab(id)}>
               <Icon size={16} />{label}
             </button>
@@ -127,7 +128,7 @@ export function App() {
         </div>
         {tabs.map((t) => (
           <div key={t.id} role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={tab !== t.id}>
-            <SearchPanel tab={t} engine={engine} state={states[t.id] ?? 'loading'} retry={() => { setEngine(new Engine()); setAttempt((a) => a + 1); }} />
+            {t.card === 'abjad' ? <AbjadPanel docs={lists[t.id] ?? []} placeholder={t.placeholder} /> : <SearchPanel tab={t} engine={engine} state={states[t.id] ?? 'loading'} retry={() => { setEngine(new Engine()); setAttempt((a) => a + 1); }} />}
           </div>
         ))}
       </section>
