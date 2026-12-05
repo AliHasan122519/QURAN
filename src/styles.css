@@ -526,3 +526,6 @@ html[data-theme="dark"] .lib-actions .lib-dl, html[data-theme="dark"] .lib-actio
 /* «الاستشهاد المترابط» */
 .ist-field { align-items: flex-start; } .ist-field textarea { flex: 1; min-width: 0; padding: .6rem .4rem; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 1rem; line-height: 1.9; resize: vertical; outline: none; }
 .ist-text { margin: 0; line-height: 2.1; color: var(--ink); } .ist-el { color: var(--gold); } .ist-src { margin: .3rem 0 0; font-size: .8rem; color: var(--muted-foreground); }
+
+.ist-alt { margin-top: .4rem; display: inline-flex; align-items: center; gap: .3rem; height: 2rem; padding: 0 .7rem; border-radius: 999px; border: 1px solid var(--primary); background: transparent; color: var(--primary); font: inherit; font-size: .8rem; cursor: pointer; }
+.ist-sum { border-color: var(--gold); }

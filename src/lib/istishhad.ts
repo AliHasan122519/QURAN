@@ -7,7 +7,13 @@
 import type { Doc, Lookup } from './types';
 import { normalize, tokens, queryStem } from './arabic';
 import { GRADE_KEY } from './format';
-export interface Line { elements: string[]; text: string; source: string; src: string }
+export interface Alt { id: string; text: string; source: string; src: string }
+export interface Line { elements: string[]; text: string; source: string; src: string; id: string; alts: Alt[] }
+/** a short stretch of the text around the word of the element (for the closing line) */
+export function fragment(text: string, elements: string[], span = [3, 5]): string {
+  const ws = text.split(/\s+/); const at = ws.findIndex((w) => elements.some((e) => e.split(' ').some((x) => holds(w, x)))); if (at < 0) return text.length > 70 ? text.slice(0, 70) + ' …' : text;
+  const a = Math.max(0, at - span[0]), b = Math.min(ws.length, at + span[1] + 1); return (a > 0 ? '… ' : '') + ws.slice(a, b).join(' ') + (b < ws.length ? ' …' : '');
+}
 export interface Eng { has(src: string): boolean; lookup(src: string, q: string): Lookup }
 const SOURCES: { id: string; w: number }[] = [{ id: 'quran', w: 1 }, { id: 'jami', w: .9 }, { id: 'refs', w: .85 }, { id: 'amthal', w: .7 }, { id: 'shawahid', w: .6 }, { id: 'alfiya', w: .6 }];
 const GLUE = new Set(['و', 'ثم', 'في', 'مع', 'من', 'على', 'الى', 'عن', 'ذو', 'ذات']);
@@ -51,6 +57,7 @@ export function connect(eng: Eng, raw: string, refs?: Refs): Line[] {
     }
   });
   const used = new Set<string>(); const covered = new Set<number>(); const out: { idx: number[]; c: Cand }[] = []; const perSrc = new Map<string, number>();
+  const pick = <T,>(xs: T[]): T => xs[Math.floor(Math.random() * xs.length)];          // the same word gives other texts at other times
   const take = (c: Cand, idx: number[]) => { used.add(c.doc.id); idx.forEach((i) => covered.add(i)); perSrc.set(c.src, (perSrc.get(c.src) ?? 0) + 1); out.push({ idx, c }); };
   const total = (c: Cand) => [...c.hits.values()].reduce((a, b) => a + b, 0);
   for (const c of [...pool.values()].filter((c) => c.hits.size >= 2).sort((a, b) => b.hits.size - a.hits.size || total(b) - total(a))) {         // a text that gathers several elements of the scene
@@ -58,8 +65,12 @@ export function connect(eng: Eng, raw: string, refs?: Refs): Line[] {
   }
   els.forEach((_, i) => {
     if (covered.has(i)) return;
-    const best = [...pool.values()].filter((c) => c.hits.has(i) && !used.has(c.doc.id)).map((c) => ({ c, s: c.hits.get(i)! - .15 * (perSrc.get(c.src) ?? 0) })).sort((a, b) => b.s - a.s)[0];
-    if (best) take(best.c, [i]);
+    const rank = [...pool.values()].filter((c) => c.hits.has(i) && !used.has(c.doc.id)).map((c) => ({ c, s: c.hits.get(i)! - .15 * (perSrc.get(c.src) ?? 0) })).sort((a, b) => b.s - a.s);
+    if (rank.length) take(pick(rank.filter((r) => r.s >= rank[0].s - .3).slice(0, 8)).c, [i]);
   });
-  return out.sort((a, b) => a.idx[0] - b.idx[0]).map(({ idx, c }) => ({ elements: idx.map((i) => els[i]), text: textOf(c.doc), source: sourceOf(c.doc), src: c.src }));
+  const alt = (c: Cand): Alt => ({ id: c.doc.id, text: textOf(c.doc), source: sourceOf(c.doc), src: c.src });
+  return out.sort((a, b) => a.idx[0] - b.idx[0]).map(({ idx, c }) => {
+    const others = [...pool.values()].filter((x) => x.doc.id !== c.doc.id && idx.every((i) => x.hits.has(i))).sort((a, b) => total(b) - total(a)).slice(0, 12);          // other texts for the same elements, to change this line
+    return { elements: idx.map((i) => els[i]), text: textOf(c.doc), source: sourceOf(c.doc), src: c.src, id: c.doc.id, alts: [alt(c), ...others.map(alt)] };
+  });
 }

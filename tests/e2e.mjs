@@ -509,9 +509,15 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   await ip.locator('textarea').fill('رجل ـ سيف ـ مطر ـ بيت'); await ip.locator('textarea').press('Tab');
   await page.waitForFunction(() => !document.querySelector('#panel-istishhad button.go[disabled]'), null, { timeout: 60000 });
   await ip.locator('button.go').click(); await ip.locator('.ist-line').first().waitFor({ timeout: 30000 });
-  const lines = await ip.locator('.ist-text').allInnerTexts();
+  const lines = await ip.locator('.ist-line .ist-text').allInnerTexts();
   log('الاستشهاد المترابط', 'كل سطر «العناصر = النص» وتحته مصدره، بلا مقدمات ولا تعليقات', lines.length >= 3 && lines.every((l) => /=/.test(l)) && (await ip.locator('.ist-src').count()) === lines.length && (await ip.locator('.hint, .panel-sub').count()) === 0, lines.map((l) => l.slice(0, 20)).join(' | '));
   log('الاستشهاد المترابط', 'لا يتكرر الشاهد نفسه', new Set(lines.map((l) => l.split('=')[1].trim())).size === lines.length);
+  log('الاستشهاد المترابط', 'خاتمة تجمع الاستشهادات: «فدلّ ذلك على:» مؤلفة من مقتطفات الشواهد نفسها', (await ip.locator('.ist-sum').count()) === 1 && /^فدلّ ذلك على:/.test(await ip.locator('.ist-sum').innerText()));
+  const before = await ip.locator('.ist-line .ist-text').first().innerText(); const alt = ip.locator('.ist-alt').first();
+  if (await alt.count()) { await alt.click(); await page.waitForTimeout(300); }
+  log('الاستشهاد المترابط', 'زر «غيره» يبدّل الشاهد بآخر لا يتكرر مع بقية الأسطر', (await alt.count()) === 0 || ((await ip.locator('.ist-line .ist-text').first().innerText()) !== before && new Set((await ip.locator('.ist-line .ist-text').allInnerTexts()).map((l) => l.split('=')[1])).size === (await ip.locator('.ist-line').count())));
+  const seen = new Set(); for (let k = 0; k < 8; k++) { await ip.locator('textarea').fill('خاتم'); await ip.locator('button.go').click(); await page.waitForTimeout(250); seen.add(await ip.locator('.ist-line .ist-text').first().innerText()); }
+  log('الاستشهاد المترابط', 'اللفظ نفسه لا يعطي الشاهد نفسه دائماً (تنويع بين الشواهد القوية)', seen.size >= 2, String(seen.size));
   await ip.locator('textarea').fill('الكرم ـ الجبن ـ الصبر ـ الليل'); await ip.locator('button.go').click(); await page.waitForTimeout(1200);
   const srcs = (await ip.locator('.ist-src').allInnerTexts()).join(' | ');
   log('الاستشهاد المترابط', 'مراجعه الخاصة (دواوين الشعراء، المفضليات، الأصمعيات، نهج البلاغة) تدخل في الاستشهاد', /ديوان|المفضليات|الأصمعيات|نهج البلاغة/.test(srcs), srcs.slice(0, 160));
