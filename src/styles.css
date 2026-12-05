@@ -522,3 +522,7 @@ html[data-theme="dark"] .lib-actions .lib-dl, html[data-theme="dark"] .lib-actio
 .ab-letters { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
 .ab-letter { display: inline-flex; flex-direction: column; align-items: center; min-width: 2.6rem; padding: .3rem .4rem; border: 1px solid var(--border); border-radius: .6rem; background: var(--secondary); }
 .ab-letter b { font-size: 1.15rem; color: var(--ink); } .ab-letter i { font-style: normal; font-size: .85rem; color: var(--muted-foreground); }
+
+/* «الاستشهاد المترابط» */
+.ist-field { align-items: flex-start; } .ist-field textarea { flex: 1; min-width: 0; padding: .6rem .4rem; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 1rem; line-height: 1.9; resize: vertical; outline: none; }
+.ist-text { margin: 0; line-height: 2.1; color: var(--ink); } .ist-el { color: var(--gold); } .ist-src { margin: .3rem 0 0; font-size: .8rem; color: var(--muted-foreground); }
