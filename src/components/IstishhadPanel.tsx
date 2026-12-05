@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link2, Search } from 'lucide-react';
 import type { Engine } from '../lib/engine';
-import { connect, type Line } from '../lib/istishhad';
+import { buildRefs, connect, type Line, type Refs } from '../lib/istishhad';
+import { parseJson } from '../lib/data';
 
 /** «الاستشهاد المترابط»: a scene is typed; each line of the result is «العناصر = النص» with its source. */
-export function IstishhadPanel({ engine, ready, placeholder = 'اكتب هنا' }: { engine: Engine; ready: boolean; placeholder?: string }) {
-  const [q, setQ] = useState(''); const [res, setRes] = useState<Line[] | null>(null);
-  const run = () => { if (q.trim()) setRes(connect(engine, q)); };
+export function IstishhadPanel({ engine, ready, active, load, placeholder = 'اكتب هنا' }: { engine: Engine; ready: boolean; active: boolean; load: (rel: string) => Promise<ArrayBuffer | null>; placeholder?: string }) {
+  const [q, setQ] = useState(''); const [res, setRes] = useState<Line[] | null>(null); const [refs, setRefs] = useState<Refs | null | undefined>(undefined);
+  useEffect(() => { if (!active) return; let dead = false; load('istishhad_refs.json').then((b) => { if (!dead) setRefs(b ? buildRefs(parseJson<{ h: [string, string, string][] }>(b).h) : null); }).catch(() => !dead && setRefs(null)); return () => { dead = true; }; }, [load, active]);
+  const run = () => { if (q.trim()) setRes(connect(engine, q, refs ?? undefined)); };
   return (
     <div className="space">
       <form className="sform" onSubmit={(e) => { e.preventDefault(); run(); }}>
@@ -16,7 +18,7 @@ export function IstishhadPanel({ engine, ready, placeholder = 'اكتب هنا' 
           <textarea id="q-ist" rows={3} value={q} dir="rtl" placeholder={placeholder} onChange={(e) => setQ(e.target.value)} />
         </div>
         <div className="form-row"><span />
-          <button type="submit" className="go" disabled={!q.trim() || !ready}><Search size={16} />استشهد</button>
+          <button type="submit" className="go" disabled={!q.trim() || !ready || refs === undefined}><Search size={16} />استشهد</button>
         </div>
       </form>
       {res && (res.length === 0 ? <div className="soft" role="status">لا توجد شواهد مطابقة.</div> : (

@@ -9,7 +9,7 @@ import { normalize, tokens, queryStem } from './arabic';
 import { GRADE_KEY } from './format';
 export interface Line { elements: string[]; text: string; source: string; src: string }
 export interface Eng { has(src: string): boolean; lookup(src: string, q: string): Lookup }
-const SOURCES: { id: string; w: number }[] = [{ id: 'quran', w: 1 }, { id: 'jami', w: .9 }, { id: 'amthal', w: .7 }, { id: 'shawahid', w: .6 }, { id: 'alfiya', w: .6 }];
+const SOURCES: { id: string; w: number }[] = [{ id: 'quran', w: 1 }, { id: 'jami', w: .9 }, { id: 'refs', w: .85 }, { id: 'amthal', w: .7 }, { id: 'shawahid', w: .6 }, { id: 'alfiya', w: .6 }];
 const GLUE = new Set(['و', 'ثم', 'في', 'مع', 'من', 'على', 'الى', 'عن', 'ذو', 'ذات']);
 export const split = (raw: string): string[] => [...new Set(raw.split(/[\n\r،,؛;/\\|.؟?!:ـ—–]+|\s-\s|\s-|-\s/).map((s) => s.trim().replace(/\s+/g, ' ')).filter((s) => s.length >= 2))].slice(0, 12);
 /** the forms under which a written word may stand for the element word: itself, without the article or one clitic letter */
@@ -19,6 +19,7 @@ const holds = (text: string, word: string): boolean => { const w = queryStem(nor
 const SOUND = new Set(['صح', 'ح', 'صح ح']);
 const textOf = (d: Doc): string => d.shatr1 ? `${d.shatr1} … ${d.shatr2}` : d.text;
 function sourceOf(d: Doc): string {
+  if (d.src === 'refs') return d.source ?? '';
   if (d.src === 'quran') return `القرآن الكريم، سورة ${d.surahName}: ${d.ayah}`;
   if (d.src === 'jami') return `الجامع الصغير${d.grade ? ' — ' + GRADE_KEY[d.grade] : ''}${d.takhrij ? ' — ' + d.takhrij : ''}`;
   if (d.src === 'amthal') return `الأمثال${d.ref ? ' — ' + d.ref : ''}`;
@@ -26,14 +27,22 @@ function sourceOf(d: Doc): string {
   return `أبيات الاستشهاد${d.source ? ' — ' + d.source : ''}`;
 }
 interface Cand { doc: Doc; src: string; w: number; hits: Map<number, number> }
-export function connect(eng: Eng, raw: string): Line[] {
+/** the private references of the tab (content file `istishhad_refs.json`: verses of the pre-Islamic and Abbasid poets, the sayings of «نهج البلاغة»), indexed by their whole words */
+export interface Refs { docs: Doc[]; post: Map<string, number[]> }
+export function buildRefs(rows: [string, string, string][]): Refs {
+  const docs: Doc[] = rows.map(([text, source, kind], i) => ({ id: `ref:${i}`, src: 'refs', text, source, who: kind })); const post = new Map<string, number[]>();
+  docs.forEach((d, i) => { const seen = new Set<string>(); for (const t of tokens(normalize(d.text))) for (const f of forms(t)) if (!seen.has(f)) { seen.add(f); let a = post.get(f); if (!a) post.set(f, (a = [])); a.push(i); } });
+  return { docs, post };
+}
+const refsFind = (r: Refs, word: string): Doc[] => (r.post.get(queryStem(normalize(word))) ?? []).map((i) => r.docs[i]);
+export function connect(eng: Eng, raw: string, refs?: Refs): Line[] {
   const els = split(raw).map((e) => e.split(' ').filter((w) => !GLUE.has(w)).join(' ')).filter(Boolean); if (!els.length) return [];
   const pool = new Map<string, Cand>();
   els.forEach((el, i) => {
     for (const s of SOURCES) {
-      if (!eng.has(s.id)) continue; const ws = el.split(' ');
+      if (s.id === 'refs' ? !refs : !eng.has(s.id)) continue; const ws = el.split(' ');
       let rs: Lookup['results'] = [];                                                       // of the words of the element, the rarest one that the source holds (as the word itself, never a word that only contains its letters)
-      for (const w of ws) { let r: Lookup['results']; try { r = eng.lookup(s.id, w).results.filter((x) => x.matchType === 'نصي' && holds(textOf(x.doc), w)); } catch { continue; } if (r.length && (!rs.length || r.length < rs.length)) rs = r; }
+      for (const w of ws) { let r: Lookup['results']; try { r = s.id === 'refs' ? refsFind(refs!, w).map((doc, k) => ({ hit: { id: doc.id, src: 'refs', ord: k, score: 0, type: 'literal' as const }, doc, matchType: 'نصي' as const, matchedTerm: '' })) : eng.lookup(s.id, w).results.filter((x) => x.matchType === 'نصي' && holds(textOf(x.doc), w)); } catch { continue; } if (r.length && (!rs.length || r.length < rs.length)) rs = r; }
       if (s.id === 'jami') rs = rs.filter((r) => SOUND.has(r.doc.grade ?? ''));
       rs.slice(0, 40).forEach((r, k) => {
         const len = textOf(r.doc).length; const all = ws.every((w) => holds(textOf(r.doc), w)); const sc = s.w / (1 + k * .06) + (len < 220 ? .12 : len > 600 ? -.15 : 0) + (all ? .3 : -.2);

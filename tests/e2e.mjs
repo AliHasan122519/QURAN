@@ -69,7 +69,7 @@ await search('jami', 'قشطة'); log('الحالات', 'لا نتائج ← «�
 const allTxt = await page.evaluate(() => document.body.innerText);
 log('المصادر', 'لا أثر لصحيح البخاري/مسلم في الواجهة', !/صحيح البخاري|صحيح مسلم/.test(await page.locator('.hero, .tabs').allInnerTexts().then((a) => a.join(' '))));
 const dataReq = [...new Set(requests.filter((u) => /\/content\//.test(u)).map((u) => u.split('/').pop()))];
-log('المصادر', 'لا تُحمَّل بيانات سوى مصادر الموقع', dataReq.length > 0 && dataReq.every((f) => /^(quran|jami|amthal|alfiya|books|shawahid|jummal|istishhad|assistant|ruaa|anbiya|muabbirun|qawaid|ruyahadith|muqaranat|kutubtabir|nazm|kutubfiras|about|manifest)\./.test(f)), dataReq.join(', '));
+log('المصادر', 'لا تُحمَّل بيانات سوى مصادر الموقع', dataReq.length > 0 && dataReq.every((f) => /^(quran|jami|amthal|alfiya|books|shawahid|jummal|istishhad|istishhad_refs|assistant|ruaa|anbiya|muabbirun|qawaid|ruyahadith|muqaranat|kutubtabir|nazm|kutubfiras|about|manifest)\./.test(f)), dataReq.join(', '));
 
 // ---------- الألفية الوردية ----------
 await search('alfiya', 'الأسد'); const at = await panel('alfiya').innerText();
@@ -512,6 +512,9 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   const lines = await ip.locator('.ist-text').allInnerTexts();
   log('الاستشهاد المترابط', 'كل سطر «العناصر = النص» وتحته مصدره، بلا مقدمات ولا تعليقات', lines.length >= 3 && lines.every((l) => /=/.test(l)) && (await ip.locator('.ist-src').count()) === lines.length && (await ip.locator('.hint, .panel-sub').count()) === 0, lines.map((l) => l.slice(0, 20)).join(' | '));
   log('الاستشهاد المترابط', 'لا يتكرر الشاهد نفسه', new Set(lines.map((l) => l.split('=')[1].trim())).size === lines.length);
+  await ip.locator('textarea').fill('الكرم ـ الجبن ـ الصبر ـ الليل'); await ip.locator('button.go').click(); await page.waitForTimeout(1200);
+  const srcs = (await ip.locator('.ist-src').allInnerTexts()).join(' | ');
+  log('الاستشهاد المترابط', 'مراجعه الخاصة (دواوين الشعراء، المفضليات، الأصمعيات، نهج البلاغة) تدخل في الاستشهاد', /ديوان|المفضليات|الأصمعيات|نهج البلاغة/.test(srcs), srcs.slice(0, 160));
   await page.goto(URL_); await page.waitForTimeout(800);
 }
 // ---------- الأرقام بالإنجليزية ----------
