@@ -14,7 +14,7 @@ const browser = await chromium.launch(); const ctx = await browser.newContext({ 
 const errors = [], requests = [];
 page.on('pageerror', (e) => errors.push('pageerror: ' + e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) errors.push('console: ' + m.text().slice(0, 160)); }); page.on('request', (r) => requests.push(r.url()));
 const toNum = (s) => +String(s).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '');
-const TAB = { quran: 'القرآن الكريم', jami: 'السنة النبوية', amthal: 'الأمثال', alfiya: 'النظم', books: 'الكتب', shawahid: 'أبيات الإستشهاد' };
+const TAB = { quran: 'القرآن الكريم', jami: 'السنة النبوية', amthal: 'الأمثال', alfiya: 'النظم', books: 'الكتب', shawahid: 'الشعر' };
 const panel = (t) => page.locator(`#panel-${t}`);
 const go = async () => { await page.goto(URL_); await page.waitForFunction(() => document.querySelector('#panel-quran button.go') && !document.querySelector('#panel-quran .pulse'), null, { timeout: 30000 }); await page.waitForFunction(() => document.querySelectorAll('.tab').length === 9); await page.waitForTimeout(1800); };
 const search = async (t, q) => { await page.getByRole('tab', { name: TAB[t] }).click(); await panel(t).locator('input').fill(q); await panel(t).locator('button.go').click(); await panel(t).locator('article, .soft').first().waitFor({ timeout: 20000 }); await page.waitForTimeout(350); };
@@ -27,7 +27,7 @@ await page.screenshot({ path: 'tests/screenshots/home.png' });
 // ---------- structure = the original ----------
 const h1 = await page.locator('h1').innerText(); log('مطابقة الأصل', 'العنوان «الباحث القرآني»', h1.trim() === 'الباحث القرآني');
 log('مطابقة الأصل', 'الصفحة الرئيسية: العنوان فقط، بلا شارة ولا فقرة تعريف', (await page.locator('.hero h1').count()) === 1 && (await page.locator('.badge-top').count()) === 0 && (await page.locator('.hero p').count()) === 0);
-log('مطابقة الأصل', 'تسعة تبويبات: القرآن الكريم، السنة النبوية، الأمثال، النظم (الألفية الوردية والعبير)، الكتب، أبيات الإستشهاد، حساب الجمل', JSON.stringify(await page.locator('.tab').allInnerTexts()) === JSON.stringify(['القرآن الكريم', 'السنة النبوية', 'الأمثال', 'النظم', 'الكتب', 'أبيات الإستشهاد', 'حساب الجمل', 'التشبيه', 'الحكم']));
+log('مطابقة الأصل', 'تسعة تبويبات: القرآن الكريم، السنة النبوية، الأمثال، النظم (الألفية الوردية والعبير)، الكتب، الشعر، حساب الجمل', JSON.stringify(await page.locator('.tab').allInnerTexts()) === JSON.stringify(['القرآن الكريم', 'السنة النبوية', 'الأمثال', 'النظم', 'الكتب', 'الشعر', 'حساب الجمل', 'التشبيه', 'الحكم']));
 log('مطابقة الأصل', 'حقل البحث في القرآن يحمل «اكتب هنا» بلا أمثلة ولا سطر توضيحي', (await panel('quran').locator('input').getAttribute('placeholder')) === 'اكتب هنا' && (await panel('quran').locator('.hint').count()) === 0);
 for (const id of ['quran', 'jami', 'amthal', 'alfiya', 'books', 'shawahid']) log('حقول البحث', `حقل «${id}» نصه «اكتب هنا» فقط`, (await panel(id).locator('input').getAttribute('placeholder')) === 'اكتب هنا');
 log('مطابقة الأصل', 'الحالة الأولى: لا رسالة توضيحية قبل البحث', (await panel('quran').locator('.soft').count()) === 0);
