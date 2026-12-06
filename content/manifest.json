@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "version": 488,
- "updated": "2026-12-05T22:03:52Z",
+ "version": 489,
+ "updated": "2026-12-06T15:18:35Z",
  "apk": {
   "versionCode": 29941838,
   "url": "https://github.com/AliHasan122519/QURAN/releases/download/apk-latest/alboheth-quran.apk",
@@ -82,6 +82,16 @@
    "sha256": "af0c73c4e97ce840972eae326ab831fca8ffb3320d857db91b0af472f90bdb7c",
    "count": 1,
    "card": "istishhad",
+   "placeholder": "اكتب هنا"
+  },
+  {
+   "id": "tashbih",
+   "label": "التشبيه",
+   "kind": "generic",
+   "file": "tashbih.json",
+   "sha256": "af0c73c4e97ce840972eae326ab831fca8ffb3320d857db91b0af472f90bdb7c",
+   "count": 1,
+   "card": "tashbih",
    "placeholder": "اكتب هنا"
   },
   {
