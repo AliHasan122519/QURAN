@@ -121,7 +121,7 @@ export function App() {
       {apkNotice && dialog && <UpdateDialog apk={apkNotice} onClose={() => setDialog(false)} />}
       {toast && <div className="toast" role="status">{toast}</div>}
 
-      <SymbolStrip />
+      <SymbolStrip load={loadFile} />
 
       <section className="sheet">
         <div className="tabs" role="tablist" aria-label="مصادر البحث">

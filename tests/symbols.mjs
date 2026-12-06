@@ -1,8 +1,9 @@
 // «شريط الرموز» (src/lib/symbols.ts): what is read from what the user writes — the noun (the figure), the colour, the shape word and the measure with its unit.  usage: node tests/symbols.mjs
 import { build } from 'esbuild'; import { mkdtempSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
 const out = join(mkdtempSync(join(tmpdir(), 'sym-')), 't.mjs');
-await build({ stdin: { contents: `export * from '${process.cwd()}/src/lib/symbols'; export { parsePhoto } from '${process.cwd()}/src/lib/photos';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error' });
-const { figures, parsePhoto } = await import(out);
+await build({ stdin: { contents: `export * from '${process.cwd()}/src/lib/symbols'; export * from '${process.cwd()}/src/lib/emoji';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error' });
+const { figures, buildEmoji, findEmoji, flagEmoji, tint } = await import(out);
+import { readFileSync } from 'node:fs'; const IX = buildEmoji(JSON.parse(readFileSync('content/emoji.json', 'utf8')).h);
 let fails = 0; const log = (ok, what, d = '') => { if (!ok) fails++; console.log(ok ? 'PASS' : 'FAIL', '|', what, d ? '— ' + d : ''); };
 const j = (s) => JSON.stringify(figures(s).map((f) => [f.icon, f.colorName, f.shape, f.measure]));
 let f = figures('خاتم أحمر، حصان أخضر، شمس بيضاء، كرة زرقاء، جرس دائري أصفر');
@@ -26,8 +27,12 @@ f = figures('كرة أرضية، كرة، كرة قدم'); log(f.length === 3 &&
 f = figures('آيفون 15 برو ماكس، ماكدونالدز، تويوتا كامري، نايك، سامسونج جالكسي S24'); log(f.filter((x) => x.entity?.kind === 'brand').length === 5 && f[0].tags[0] === '15 برو ماكس' && f[1].entity.label === 'ماكدونالدز' && f[2].noun === 'تويوتا' && f[4].noun === 'نايك' && f[5].tags[0] === 'S24', 'brands: phone with its model, restaurant, car, shoes', f.map((x) => x.noun + '[' + x.tags + ']').join(' | '));
 f = figures('iphone 15, kfc, nike'); log(f.length === 3 && f.every((x) => x.entity?.kind === 'brand'), 'brands written in Latin letters', f.map((x) => x.noun).join());
 f = figures('هلال، الهلال'); log(f.every((x) => x.icon === 'moon'), 'a common word stays the figure (هلال = the moon), not the club', f.map((x) => x.icon).join());
-const pg = (title, src) => ({ title, thumbnail: src ? { source: src } : undefined });
-log(parsePhoto('سيجارة', [pg('سيجارة إلكترونية', 'u1'), pg('سيجارة', 'u2')])?.url === 'u2', 'a photo is taken only from the article whose title IS the word');
-log(parsePhoto('شيشة', [pg('نرجيلة', 'u1')]) === null && parsePhoto('سيارات', [pg('سيارة', 'u3')])?.url === 'u3' && parsePhoto('دخان', [pg('دخان', null)]) === null, 'another thing is never given; a plural gets its singular; an article without picture gives none');
 f = figures('   '); log(f.length === 0, 'nothing written, nothing drawn');
+const em = (w) => findEmoji(IX, w);
+log(em('ثعبان') === '🐍' && em('موز') === '🍌' && em('قنفذ') === '🦔' && em('دراجة بخارية') === '🏍️' && em('شمسية') === '☂️', 'the emoji of nouns from the file of the keyboards', ['ثعبان', 'موز', 'قنفذ', 'دراجة بخارية', 'شمسية'].map(em).join(' '));
+log(em('سيارة') === '🚗' && em('طائرة') === '✈️' && em('قلب') !== '', 'plural and article forms find the emoji', em('كراسي'));
+log(em('الدراجات') !== '' && em('سيارات') === '🚗', 'the article and a plural ending are ignored', em('الدراجات') + em('سيارات'));
+log(flagEmoji('SA') === '🇸🇦' && flagEmoji('EU') === '🇪🇺', 'a country code is its flag emoji');
+log(tint('#d62f2f').includes('hue-rotate') && tint('#ffffff').includes('brightness') && tint('#1b1b1b').includes('0.15'), 'the colour of an emoji is a filter (white and black are lightness)');
+log(IX.rows.length > 2000, 'the file holds every emoji of the keyboards', String(IX.rows.length));
 console.log(fails ? `FAILED: ${fails}` : 'ALL PASSED'); process.exit(fails ? 1 : 0);

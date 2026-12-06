@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "version": 498,
- "updated": "2026-12-06T20:30:28Z",
+ "version": 500,
+ "updated": "2026-12-06T21:20:31Z",
  "apk": {
   "versionCode": 29943154,
   "url": "https://github.com/AliHasan122519/QURAN/releases/download/apk-latest/alboheth-quran.apk",
@@ -1314,6 +1314,11 @@
    "file": "hikam_refs.json",
    "sha256": "d94cd347b601ddf1d306c8fc1556eef0258cb38f09f4e9b9a93382588e4056a2",
    "size": 2808289
+  },
+  {
+   "file": "emoji.json",
+   "sha256": "a383c7590d442f57e8734be8f99a8b6b2eec9d63f935f3b9a1984977ce009766",
+   "size": 232512
   }
  ]
 }

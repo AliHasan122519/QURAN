@@ -69,7 +69,7 @@ await search('jami', 'قشطة'); log('الحالات', 'لا نتائج ← «�
 const allTxt = await page.evaluate(() => document.body.innerText);
 log('المصادر', 'لا أثر لصحيح البخاري/مسلم في الواجهة', !/صحيح البخاري|صحيح مسلم/.test(await page.locator('.hero, .tabs').allInnerTexts().then((a) => a.join(' '))));
 const dataReq = [...new Set(requests.filter((u) => /\/content\//.test(u)).map((u) => u.split('/').pop()))];
-log('المصادر', 'لا تُحمَّل بيانات سوى مصادر الموقع', dataReq.length > 0 && dataReq.every((f) => /^(quran|jami|amthal|alfiya|books|shawahid|jummal|tashbih|hikam|hikam_refs|assistant|ruaa|anbiya|muabbirun|qawaid|ruyahadith|muqaranat|kutubtabir|nazm|kutubfiras|about|manifest)\./.test(f)), dataReq.join(', '));
+log('المصادر', 'لا تُحمَّل بيانات سوى مصادر الموقع', dataReq.length > 0 && dataReq.every((f) => /^(quran|jami|amthal|alfiya|books|shawahid|jummal|tashbih|hikam|hikam_refs|emoji|assistant|ruaa|anbiya|muabbirun|qawaid|ruyahadith|muqaranat|kutubtabir|nazm|kutubfiras|about|manifest)\./.test(f)), dataReq.join(', '));
 
 // ---------- الألفية الوردية ----------
 await search('alfiya', 'الأسد'); const at = await panel('alfiya').innerText();
@@ -527,27 +527,20 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   // ---------- شريط الرموز: أعلى الخانات ----------
   await page.goto(URL_); await page.waitForTimeout(1500);
   const above = await page.evaluate(() => { const a = document.querySelector('.sym-box').getBoundingClientRect(), b = document.querySelector('.tabs').getBoundingClientRect(); return a.bottom <= b.top; });
+  const reqs = []; page.on('request', (r) => reqs.push(r.url()));
   await page.locator('#q-sym').fill('خاتم أحمر، حصان أخضر، فستان أحمر طوله 180');
-  await page.waitForTimeout(300);
-  log('شريط الرموز', 'حقل فوق الخانات؛ كل رمز مكتوب يُرسم شكلاً بجانب الآخر بلونه', above && (await page.locator('.sym-set:first-child .sym-fig').count()) === 3 && (await page.locator('.sym-fig svg').first().getAttribute('aria-label')).includes('أحمر'));
+  await page.waitForSelector('.sym-set:first-child .sym-emoji', { timeout: 15000 });
+  log('شريط الرموز', 'حقل فوق الخانات؛ كل رمز مكتوب يظهر إيموجي بجانب الآخر بلونه', above && (await page.locator('.sym-set:first-child .sym-fig').count()) === 3 && (await page.locator('.sym-emoji').first().innerText()) === '💍' && (await page.locator('.sym-emoji').first().getAttribute('aria-label')).includes('أحمر') && /hue-rotate|sepia/.test(await page.locator('.sym-emoji').first().evaluate((e) => e.style.filter)));
   const anim = await page.evaluate(() => { const m = getComputedStyle(document.querySelector('.sym-marquee')); return m.overflowX + '|' + getComputedStyle(document.querySelector('.sym-track')).animationName; });
   log('شريط الرموز', 'القياس يُكتب تحت الشكل بوحدته: «180 سنتيمتر»، والأشكال في شريط أفقي يحركه المستخدم بيده (تمرير) لا تلقائياً', (await page.locator('.sym-set:first-child .sym-cap').allInnerTexts()).join('|') === '180 سنتيمتر' && anim === 'auto|none');
-  await page.locator('#q-sym').fill('السعودية، لندن، ريال، بنك الراجحي'); await page.waitForSelector('.sym-set:first-child .sym-flag svg', { timeout: 15000 });
-  const caps = await page.locator('.sym-set:first-child .sym-cap').allInnerTexts();
-  log('شريط الرموز', 'الدولة والمدينة والعملة والبنك تظهر بعلم دولتها ويُكتب تحته الاسم', (await page.locator('.sym-set:first-child .sym-flag svg').count()) === 4 && /السعودية/.test(caps[0]) && /لندن/.test(caps[1]) && /ريال سعودي/.test(caps[2]) && /الراجحي/.test(caps[3]), caps.join(' | '));
-  await page.route('**/ar.wikipedia.org/w/api.php**', (r) => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ query: { pages: { 1: { title: 'سيجارة', index: 1, thumbnail: { source: 'https://upload.test/cig.png' } } } } }) }));
-  await page.route('https://upload.test/**', (r) => r.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') }));
-  await page.locator('#q-sym').fill('سيجارة، خاتم أحمر'); await page.waitForSelector('.sym-set:first-child img.sym-photo', { timeout: 15000 });
-  log('شريط الرموز', 'اللفظ بلا لون يأخذ صورة حقيقية من الإنترنت (ويكيبيديا)، واللفظ الملوّن يبقى شكلاً مرسوماً بلونه', (await page.locator('.sym-set:first-child img.sym-photo').count()) === 1 && (await page.locator('.sym-set:first-child .sym-fig').count()) === 2);
-  await page.unroute('**/ar.wikipedia.org/w/api.php**');
-  await page.route('**/commons.wikimedia.org/w/api.php**', (r) => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ query: { pages: { 7: { title: 'File:Snake.png', imageinfo: [{ thumburl: 'https://upload.test/snake.png' }] } } } }) }));
-  await page.route('**/ar.wikipedia.org/w/api.php**', (r) => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ query: { pages: { 1: { title: 'مصرف الراجحي', index: 1, thumbnail: { source: 'https://upload.test/rajhi.png' } } } } }) }));
-  await page.locator('#q-sym').fill('ثعبان أصفر'); await page.waitForSelector('.sym-set:first-child img.sym-photo', { timeout: 15000 });
-  log('شريط الرموز', 'الرمز بلونه («ثعبان أصفر») يأخذ صورة مصغّرة واحدة من الإنترنت', (await page.locator('.sym-set:first-child img.sym-photo').count()) === 1);
-  await page.locator('#q-sym').fill('بنك الراجحي'); await page.waitForSelector('.sym-set:first-child img.sym-photo', { timeout: 15000 });
-  log('شريط الرموز', 'البنك يظهر بشعاره من مقاله (وعلمه إن لم يوجد)', (await page.locator('.sym-set:first-child img.sym-photo').getAttribute('src')).includes('rajhi'));
-  await page.unroute('**/commons.wikimedia.org/w/api.php**');
-  await page.unroute('**/ar.wikipedia.org/w/api.php**');
+  await page.locator('#q-sym').fill('السعودية، لندن، ريال، بنك الراجحي'); await page.waitForTimeout(600);
+  const caps = await page.locator('.sym-set:first-child .sym-cap').allInnerTexts(); const ems = await page.locator('.sym-set:first-child .sym-emoji').allInnerTexts();
+  log('شريط الرموز', 'الدولة والمدينة والعملة والبنك تظهر بإيموجي علم دولتها ويُكتب تحته الاسم', ems[0] === '🇸🇦' && ems[1] === '🇬🇧' && ems[2] === '🇸🇦' && ems.includes('🏦') && /السعودية/.test(caps[0]) && /لندن/.test(caps[1]) && /ريال سعودي/.test(caps[2]) && /الراجحي/.test(caps[3]), caps.join(' | ') + ' / ' + ems.join(''));
+  await page.locator('#q-sym').fill('ثعبان أصفر، سيارة، طائرة، قلب، موز'); await page.waitForTimeout(600);
+  log('شريط الرموز', 'الأشياء ووسائل التنقل من إيموجي لوحة المفاتيح', (await page.locator('.sym-emoji').allInnerTexts()).join('') === '🐍🚗✈️❤️🍌', (await page.locator('.sym-emoji').allInnerTexts()).join(''));
+  await page.locator('#q-sym').fill('شمسية، كاميرا، دراجة بخارية، قنفذ'); await page.waitForTimeout(600);
+  log('شريط الرموز', 'ما ليس في القاموس القديم يُؤخذ من ملف الإيموجي كاملاً (دراجة بخارية 🏍️، قنفذ 🦔)', /🏍️/.test((await page.locator('.sym-emoji').allInnerTexts()).join('')) && /🦔/.test((await page.locator('.sym-emoji').allInnerTexts()).join('')), (await page.locator('.sym-emoji').allInnerTexts()).join(''));
+  log('شريط الرموز', 'لا طلبات إلى الإنترنت للصور (لا ويكيبيديا ولا غيرها)', !reqs.some((u) => /wikipedia|wikimedia|openverse|google/.test(u)), reqs.filter((u) => /wiki|google/.test(u)).join());
   await page.locator('#q-sym').fill(''); await page.waitForTimeout(200);
   log('شريط الرموز', 'إذا فرغ الحقل لا تبقى أشكال', (await page.locator('.sym-fig').count()) === 0);
 }
