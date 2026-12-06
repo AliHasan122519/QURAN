@@ -32,3 +32,30 @@ export function photoFor(word: string, f: typeof fetch = fetch): Promise<Photo |
   })();
   mem.set(k, p); p.then((x) => { if (!x) mem.delete(k); }); return p;
 }
+
+const cached = (k: string): Photo | null | undefined => { try { const c = localStorage.getItem(KEY + k); if (c) return c === '-' ? null : (JSON.parse(c) as Photo); } catch { /* no storage */ } return undefined; };
+const keep = (k: string, ph: Photo | null) => { try { localStorage.setItem(KEY + k, ph ? JSON.stringify(ph) : '-'); } catch { /* full */ } };
+async function getJson(u: string, f: typeof fetch): Promise<any> { // eslint-disable-line @typescript-eslint/no-explicit-any
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 7000);
+  try { const r = await f(u, { signal: ctl.signal }); return r.ok ? await r.json() : null; } catch { return null; } finally { clearTimeout(to); }
+}
+/** the lead picture (the logo, for a company) of the Arabic Wikipedia article whose title holds every word of the name: one result */
+export function logoFor(name: string, f: typeof fetch = fetch): Promise<Photo | null> {
+  const k = 'logo:' + norm(name); const c = cached(k); if (c !== undefined) return Promise.resolve(c); let p = mem.get(k); if (p) return p;
+  p = (async () => {
+    const j = await getJson(`https://ar.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=0&gsrlimit=5&gsrsearch=${encodeURIComponent(name)}&prop=pageimages&piprop=thumbnail&pithumbsize=240&redirects=1`, f); if (!j) return null;
+    const ws = norm(name).split(' ').filter(Boolean); const pages = (Object.values(j.query?.pages ?? {}) as { title: string; index?: number; thumbnail?: { source: string } }[]).sort((a, b) => (a.index ?? 9) - (b.index ?? 9));
+    const hit = pages.find((x) => x.thumbnail?.source && ws.every((w) => norm(x.title).includes(w))); const ph = hit ? { url: hit.thumbnail!.source, title: hit.title } : null; keep(k, ph); return ph;
+  })();
+  mem.set(k, p); p.then((x) => { if (!x) mem.delete(k); }); return p;
+}
+/** a small picture for a thing with its colour («ثعبان أصفر»): the first file of Wikimedia Commons that the words find, as a thumbnail; one result */
+export function stickerFor(noun: string, color: string, f: typeof fetch = fetch): Promise<Photo | null> {
+  const k = 'st:' + norm(noun + ' ' + color); const c = cached(k); if (c !== undefined) return Promise.resolve(c); let p = mem.get(k); if (p) return p;
+  p = (async () => {
+    const j = await getJson(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=1&gsrsearch=${encodeURIComponent(noun + ' ' + color + ' filetype:bitmap')}&prop=imageinfo&iiprop=url&iiurlwidth=240`, f); if (!j) return null;
+    const pg = (Object.values(j.query?.pages ?? {}) as { title: string; imageinfo?: { thumburl?: string }[] }[])[0]; const u = pg?.imageinfo?.[0]?.thumburl;
+    const ph = u ? { url: u, title: pg.title } : null; keep(k, ph); return ph;
+  })();
+  mem.set(k, p); p.then((x) => { if (!x) mem.delete(k); }); return p;
+}

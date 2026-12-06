@@ -563,6 +563,14 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   await page.locator('#q-sym').fill('سيجارة، خاتم أحمر'); await page.waitForSelector('.sym-set:first-child img.sym-photo', { timeout: 15000 });
   log('شريط الرموز', 'اللفظ بلا لون يأخذ صورة حقيقية من الإنترنت (ويكيبيديا)، واللفظ الملوّن يبقى شكلاً مرسوماً بلونه', (await page.locator('.sym-set:first-child img.sym-photo').count()) === 1 && (await page.locator('.sym-set:first-child .sym-fig').count()) === 2);
   await page.unroute('**/ar.wikipedia.org/w/api.php**');
+  await page.route('**/commons.wikimedia.org/w/api.php**', (r) => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ query: { pages: { 7: { title: 'File:Snake.png', imageinfo: [{ thumburl: 'https://upload.test/snake.png' }] } } } }) }));
+  await page.route('**/ar.wikipedia.org/w/api.php**', (r) => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ query: { pages: { 1: { title: 'مصرف الراجحي', index: 1, thumbnail: { source: 'https://upload.test/rajhi.png' } } } } }) }));
+  await page.locator('#q-sym').fill('ثعبان أصفر'); await page.waitForSelector('.sym-set:first-child img.sym-photo', { timeout: 15000 });
+  log('شريط الرموز', 'الرمز بلونه («ثعبان أصفر») يأخذ صورة مصغّرة واحدة من الإنترنت', (await page.locator('.sym-set:first-child img.sym-photo').count()) === 1);
+  await page.locator('#q-sym').fill('بنك الراجحي'); await page.waitForSelector('.sym-set:first-child img.sym-photo', { timeout: 15000 });
+  log('شريط الرموز', 'البنك يظهر بشعاره من مقاله (وعلمه إن لم يوجد)', (await page.locator('.sym-set:first-child img.sym-photo').getAttribute('src')).includes('rajhi'));
+  await page.unroute('**/commons.wikimedia.org/w/api.php**');
+  await page.unroute('**/ar.wikipedia.org/w/api.php**');
   await page.locator('#q-sym').fill(''); await page.waitForTimeout(200);
   log('شريط الرموز', 'إذا فرغ الحقل لا تبقى أشكال', (await page.locator('.sym-fig').count()) === 0);
 }
