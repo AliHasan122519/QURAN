@@ -537,6 +537,17 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   log('التشبيه', 'تُعرض أول ٢٥ سطراً لكل رمز ثم «عرض المزيد»', (await tp.locator('.tsh-line').count()) <= 50 && (await tp.locator('button.more').count()) >= 1);
   await page.goto(URL_); await page.waitForTimeout(800);
 }
+{
+  // ---------- شريط الرموز: أعلى الخانات ----------
+  await page.goto(URL_); await page.waitForTimeout(1500);
+  const above = await page.evaluate(() => { const a = document.querySelector('.sym-box').getBoundingClientRect(), b = document.querySelector('.tabs').getBoundingClientRect(); return a.bottom <= b.top; });
+  await page.locator('#q-sym').fill('خاتم أحمر، حصان أخضر، فستان أحمر طوله 180');
+  await page.waitForTimeout(300);
+  log('شريط الرموز', 'حقل فوق الخانات؛ كل رمز مكتوب يُرسم شكلاً بجانب الآخر بلونه', above && (await page.locator('.sym-fig').count()) === 3 && (await page.locator('.sym-fig svg').first().getAttribute('aria-label')).includes('أحمر'));
+  log('شريط الرموز', 'القياس يُكتب تحت الشكل بوحدته: «180 سنتيمتر»', (await page.locator('.sym-cap').allInnerTexts()).join('|') === '180 سنتيمتر');
+  await page.locator('#q-sym').fill(''); await page.waitForTimeout(200);
+  log('شريط الرموز', 'إذا فرغ الحقل لا تبقى أشكال', (await page.locator('.sym-fig').count()) === 0);
+}
 // ---------- الأرقام بالإنجليزية ----------
 {
   await page.goto(URL_); await page.waitForTimeout(1500);

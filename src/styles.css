@@ -529,3 +529,11 @@ html[data-theme="dark"] .lib-actions .lib-dl, html[data-theme="dark"] .lib-actio
 
 .ist-alt { margin-top: .4rem; display: inline-flex; align-items: center; gap: .3rem; height: 2rem; padding: 0 .7rem; border-radius: 999px; border: 1px solid var(--primary); background: transparent; color: var(--primary); font: inherit; font-size: .8rem; cursor: pointer; }
 .ist-sum { border-color: var(--gold); }
+
+/* شريط الرموز (أعلى الخانات) */
+.sym-box { width: min(60rem, calc(100% - 1.5rem)); margin: 0 auto 1rem; display: grid; gap: .7rem; }
+.sym-box textarea { width: 100%; padding: .7rem .9rem; border-radius: .9rem; border: 1.5px solid var(--border); background: var(--card); color: var(--ink); font: inherit; font-size: 1rem; line-height: 1.9; resize: vertical; }
+.sym-box textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.sym-row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: flex-start; }
+.sym-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .5rem .6rem; border: 1px solid var(--border); border-radius: .9rem; background: var(--card); min-width: 6.4rem; }
+.sym-cap { font-size: .85rem; color: var(--ink); text-align: center; }

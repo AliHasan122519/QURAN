@@ -15,6 +15,7 @@ import { loadContent, loadTab, loadContentFile, prefetch, checkForUpdate, type C
 import type { Doc, Kind, Manifest, SourceId } from './lib/types';
 import { SearchPanel, type SourceState } from './components/SearchPanel';
 import { AbjadPanel } from './components/AbjadPanel';
+import { SymbolStrip } from './components/SymbolStrip';
 import { TashbihPanel } from './components/TashbihPanel';
 import { IstishhadPanel } from './components/IstishhadPanel';
 
@@ -119,6 +120,8 @@ export function App() {
       {apkNotice && <button type="button" className="apk-notice" onClick={() => setDialog(true)}><Download size={16} />يتوفر إصدار جديد من التطبيق{apkNotice.notes ? ` — ${apkNotice.notes}` : ''}</button>}
       {apkNotice && dialog && <UpdateDialog apk={apkNotice} onClose={() => setDialog(false)} />}
       {toast && <div className="toast" role="status">{toast}</div>}
+
+      <SymbolStrip />
 
       <section className="sheet">
         <div className="tabs" role="tablist" aria-label="مصادر البحث">
