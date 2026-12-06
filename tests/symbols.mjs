@@ -19,5 +19,8 @@ f = figures('حصان سريع أخضر'); log(f.length === 1 && f[0].tags.join(
 f = figures('جوال أسود، ثلاجة بيضا، عربية حمرا، طيارة زرقا، لابتوب فضي، شاشة كبيرة، سيكل أخضر، لوري');
 log(f.map((x) => x.icon).join() === 'phone,fridge,car,plane,laptop,tv,bike,truck' && f[1].color === '#ffffff' && f[2].color === '#d62f2f' && f[5].scale > 1, 'colloquial and standard words: devices, appliances, transport', f.map((x) => x.icon).join());
 f = figures('مفتاح ذهبي، عين، ساعة'); log(f.map((x) => x.icon).join() === 'key,eye,clock', 'a word belongs to its first figure (مفتاح، عين، ساعة)', f.map((x) => x.icon).join());
+f = figures('السعودية، الرياض، ريال، بنك الراجحي، دولار أمريكي، مصر');
+log(f.length === 6 && f.map((x) => x.entity?.kind).join() === 'country,city,currency,bank,currency,country' && f.map((x) => x.entity?.code).join() === 'SA,SA,SA,SA,US,EG', 'a country, a city, a currency, a bank: each is the flag of its country', f.map((x) => x.entity?.code + ':' + x.entity?.label).join(' | '));
+f = figures('يورو 50، لندن، الإمارات العربية المتحدة، الأهلي، طوكيو'); log(f[0].entity?.code === 'EU' && f[0].measure === '50' && f[1].entity?.code === 'GB' && f[2].entity?.code === 'AE' && f[3].entity?.kind === 'bank' && f[4].entity?.code === 'JP', 'euro with its amount, London, the Emirates by its full name, a bank by its short name, Tokyo', f.map((x) => x.entity?.code).join());
 f = figures('   '); log(f.length === 0, 'nothing written, nothing drawn');
 console.log(fails ? `FAILED: ${fails}` : 'ALL PASSED'); process.exit(fails ? 1 : 0);

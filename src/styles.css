@@ -543,3 +543,4 @@ html[data-theme="dark"] .lib-actions .lib-dl, html[data-theme="dark"] .lib-actio
 .sym-draw { display: flex; align-items: center; justify-content: center; gap: .15rem; min-height: 5.6rem; }
 .sym-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .5rem .6rem; border: 1px solid var(--border); border-radius: .9rem; background: var(--card); min-width: 6.4rem; }
 .sym-cap { font-size: .85rem; color: var(--ink); text-align: center; max-width: 11rem; }
+.sym-flag { display: block; width: 7.2rem; border: 1px solid var(--border); border-radius: .35rem; overflow: hidden; line-height: 0; box-shadow: 0 1px 4px rgba(0,0,0,.25); } .sym-flag svg { width: 100%; height: auto; display: block; } .sym-flag-wait { height: 4.8rem; background: var(--secondary); }

@@ -4,7 +4,8 @@
  * (or the one that goes with «طول/عرض/ارتفاع» = سنتيمتر, «وزن» = كيلوغرام, «عمر» = سنة).
  */
 import { normalize, tokens, queryStem } from './arabic';
-export interface Figure { noun: string; icon: string; color: string; colorName: string; shape: string; measure: string; count: number; scale: number; tags: string[] }
+import { entityAt, type Entity } from './entities';
+export interface Figure { noun: string; icon: string; color: string; colorName: string; shape: string; measure: string; count: number; scale: number; tags: string[]; entity?: Entity }
 const COLORS: Record<string, string> = {
   احمر: '#d62f2f', حمراء: '#d62f2f', حمرا: '#d62f2f', احمره: '#d62f2f', اخضر: '#2e9e4f', خضراء: '#2e9e4f', خضرا: '#2e9e4f', ابيض: '#ffffff', بيضاء: '#ffffff', بيضا: '#ffffff', ازرق: '#2f6fd6', زرقاء: '#2f6fd6', زرقا: '#2f6fd6',
   اصفر: '#f2c200', صفراء: '#f2c200', صفرا: '#f2c200', اسود: '#1b1b1b', سوداء: '#1b1b1b', سودا: '#1b1b1b', برتقالي: '#f28a1c', برتقاليه: '#f28a1c', بنفسجي: '#8a45c8', بنفسجيه: '#8a45c8', وردي: '#f06aa6', ورديه: '#f06aa6',
@@ -165,6 +166,9 @@ export function figures(raw: string): Figure[] {
     const ws = part.replace(/[()«»"]/g, ' ').trim().split(/\s+/).filter(Boolean); if (!ws.length) continue; flush(); start();
     const nounAt = (k: number) => !!ws[k] && NOUNS[stem(ws[k])] !== undefined;
     for (let i = 0; i < ws.length; i++) {
+      if (['بنك', 'مصرف', 'البنك', 'المصرف', 'مدينه', 'مدينة', 'دوله', 'دولة', 'عمله', 'عملة', 'علم', 'شعار', 'شعارات', 'فرع'].includes(ws[i]) && ws[i + 1] && entityAt(ws, i + 1)) continue;
+      const hit = entityAt(ws.map((x) => (x.length > 2 && x.startsWith('و') && !entityAt([x], 0) ? x.slice(1) : x)), i);
+      if (hit && !isNum(ws[i])) { flush(); out.push({ noun: hit.e.label, icon: '', color: '', colorName: '', shape: '', measure: '', count: 1, scale: 1, tags: [], entity: hit.e }); i += hit.n - 1; start(); continue; }
       const raw0 = ws[i]; const conj = raw0.length > 1 && raw0.startsWith('و') && !COLORS[stem(raw0)] && !NOUNS[stem(raw0)] && (NOUNS[stem(raw0.slice(1))] !== undefined);
       const w = conj ? raw0.slice(1) : raw0; const s = stem(w); const n = normalize(w); const c = cur!;
       if (raw0 === 'و' || (conj && c.noun.length)) { if (c.noun.length && (raw0 !== 'و' || nounAt(i + 1))) { flush(); start(); } if (raw0 === 'و') continue; }
@@ -172,6 +176,7 @@ export function figures(raw: string): Figure[] {
       if (isNum(w)) {                                                                       // a measure (with its unit, or the unit of the attribute before it) or a count (a number before a noun)
         const unitTok = ws[i + 1] ? UNITS[stem(ws[i + 1])] ?? UNITS[normalize(ws[i + 1])] : undefined;
         if (!unitTok && !c2.attr && nounAt(i + 1)) { c2.count = Math.min(12, Math.max(1, Math.round(Number(toWest(w))))) || 1; continue; }
+        const last = out[out.length - 1]; if (!c2.noun.length && last?.entity) { last.measure = `${toWest(w)}${unitTok ? ' ' + unitTok : ''}`; if (unitTok) i++; continue; }          // «100 ريال»: the number belongs to the money before it
         const unit = unitTok ?? c2.attr?.[1] ?? ''; if (unitTok) i++; c2.measure = `${toWest(w)}${unit ? ' ' + unit : ''}`; c2.attr = null; continue;
       }
       if (!n) continue;

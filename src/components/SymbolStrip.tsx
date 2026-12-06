@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Anchor, Apple, Axe, Baby, Bed, Bell, Bike, Bird, Bomb, Bone, BookOpen, Box, Brain, Cat, Cherry, Candy, Car, Carrot, Cloud, Coffee, Coins, Crown, Dog, DoorClosed, Drum, Ear, Egg, Eye, Feather, Fingerprint, Fish, Flag, Flame, Flower2, Footprints, Gem, Ghost, Gift, Glasses, Grape, Hammer, Hand, Heart, House, KeyRound, Lamp, Leaf, Lightbulb, Lock, Moon, Mountain, Palmtree, PenLine, Plane, Rabbit, Rainbow, Rocket, Scissors, ScrollText, Shield, Ship, Shirt, ShoppingBag, Skull, Smile, Snowflake, Star, Sun, Sword, Tent, Train, TreeDeciduous, Trophy, Turtle, Umbrella, Wheat, Wind, Waves, Wine, Zap, Banana, Clock, Droplet, AirVent, Ambulance, Antenna, Anvil, Battery, Bean, BedDouble, Beer, Binoculars, Blinds, Building2, Cable, Cake, Calculator, Calendar, Camera, CarTaxiFront, Cigarette, Citrus, CloudLightning, CloudRain, Clover, Compass, CookingPot, Cpu, Croissant, Crosshair, CupSoda, Dessert, Disc, Drill, Drumstick, Dumbbell, EggFried, Eraser, Factory, Fan, Fence, Film, Flashlight, Forklift, Gamepad2, GlassWater, Globe, Guitar, HardDrive, Headphones, Heater, Hospital, Hotel, Keyboard, LampDesk, Laptop, Lollipop, Luggage, Map, Martini, Mic, Microwave, Monitor, MountainSnow, Mouse, Newspaper, Notebook, Nut, Paintbrush, Palette, PawPrint, Piano, Pickaxe, Plug, Popcorn, Printer, Radar, Radio, Refrigerator, Sailboat, Salad, Sandwich, School, Server, Shell, Shovel, Shrub, Signpost, Siren, Smartphone, Speaker, Sprout, Stamp, Store, Sunrise, Sunset, Swords, Table, Tablet, TentTree, Thermometer, Ticket, Toilet, Tornado, Tractor, TramFront, Trees, Tv, Usb, Video, WashingMachine, Wifi, Wrench, Pizza, Cookie, IceCreamCone, Soup, Utensils, Beef, Milk, Bath, Sofa, Armchair, Backpack, Briefcase, Watch, Ruler, Pencil, Paperclip, Magnet, Pill, Syringe, Stethoscope, Dices, Puzzle, Gavel, Scale, Telescope, Beaker, Atom, Dna, Castle, Church, Landmark, Bus, Truck, Cog, Phone, Mail, Wallet, Banknote, Medal, Ribbon, Squirrel, Rat, Bug, Snail, Worm } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { figures, type Figure } from '../lib/symbols';
@@ -21,7 +21,17 @@ function shapePath(sh: string): JSX.Element | null {
   if (sh === 'circle') return <circle cx="12" cy="12" r="10.5" />; if (sh === 'square') return <rect x="2" y="2" width="20" height="20" rx="2" />; if (sh === 'rect') return <rect x="1" y="6" width="22" height="12" rx="2" />;
   if (sh === 'triangle') return <path d="M12 2 L22.5 21 H1.5 Z" />; if (sh === 'oval') return <ellipse cx="12" cy="12" rx="10.5" ry="7" />; if (sh === 'star') return <path d="M12 1.5 L15 8.5 L22.5 9.2 L16.8 14.2 L18.6 21.6 L12 17.6 L5.4 21.6 L7.2 14.2 L1.5 9.2 L9 8.5 Z" />; return null;
 }
-function Fig({ f }: { f: Figure }) {
+type Flags = Record<string, string>;
+function Fig({ f, flags }: { f: Figure; flags: Flags | null }) {
+  if (f.entity) {
+    const e = f.entity; const cap = e.kind === 'currency' ? `${e.label}${e.symbol ? ' ' + e.symbol : ''}` : e.kind === 'country' ? e.label : `${e.label} — ${e.sub ?? ''}`;
+    return (
+      <figure className="sym-fig">
+        <div className="sym-draw">{flags?.[e.code] ? <span className="sym-flag" role="img" aria-label={e.sub ?? e.label} dangerouslySetInnerHTML={{ __html: flags[e.code] }} /> : <span className="sym-flag sym-flag-wait" />}</div>
+        <figcaption className="sym-cap">{cap.replace(/ — $/, '')}{f.measure ? ` · ${f.measure}` : ''}</figcaption>
+      </figure>
+    );
+  }
   const c = f.color || '#c9b27a'; const Ic = LUCIDE[f.icon]; const known = !!Ic || CUSTOM.has(f.icon); const sh = shapePath(f.shape || (known ? '' : 'square'));
   const light = ['#ffffff', '#f2c200', '#e0c9a6', '#c4c8cc', '#d4e157', '#e9f3f6', '#f3efe6', '#bfe6f2', '#b9f2ff'].includes(c.toLowerCase());
   const one = (k: number) => (
@@ -40,7 +50,8 @@ function Fig({ f }: { f: Figure }) {
 }
 /** the box above the tabs: symbols are written, each is drawn beside the others with its colour and its measure */
 export function SymbolStrip() {
-  const [q, setQ] = useState(''); const figs = useMemo(() => figures(q), [q]);
+  const [q, setQ] = useState(''); const figs = useMemo(() => figures(q), [q]); const [flags, setFlags] = useState<Flags | null>(null); const needFlags = figs.some((f) => f.entity);
+  useEffect(() => { if (needFlags && !flags) import('country-flag-icons/string/3x2').then((m) => setFlags(m as unknown as Flags)).catch(() => undefined); }, [needFlags, flags]);
   const dur = Math.max(14, figs.reduce((a, f) => a + 2.5 + f.count * 1.2, 0));
   return (
     <section className="sym-box" aria-label="الرموز">
@@ -49,8 +60,8 @@ export function SymbolStrip() {
       {figs.length > 0 && (
         <div className="sym-marquee" role="group" aria-live="polite" tabIndex={0}>
           <div className="sym-track" style={{ animationDuration: `${dur}s` }}>
-            <div className="sym-set">{figs.map((f, i) => <Fig key={i} f={f} />)}</div>
-            <div className="sym-set" aria-hidden="true">{figs.map((f, i) => <Fig key={i} f={f} />)}</div>
+            <div className="sym-set">{figs.map((f, i) => <Fig key={i} f={f} flags={flags} />)}</div>
+            <div className="sym-set" aria-hidden="true">{figs.map((f, i) => <Fig key={i} f={f} flags={flags} />)}</div>
           </div>
         </div>
       )}

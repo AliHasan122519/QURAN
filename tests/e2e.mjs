@@ -546,6 +546,9 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   log('شريط الرموز', 'حقل فوق الخانات؛ كل رمز مكتوب يُرسم شكلاً بجانب الآخر بلونه', above && (await page.locator('.sym-set:first-child .sym-fig').count()) === 3 && (await page.locator('.sym-fig svg').first().getAttribute('aria-label')).includes('أحمر'));
   const anim = await page.evaluate(() => getComputedStyle(document.querySelector('.sym-track')).animationName);
   log('شريط الرموز', 'القياس يُكتب تحت الشكل بوحدته: «180 سنتيمتر»، والأشكال تتحرك أفقياً (شريط متحرك)', (await page.locator('.sym-set:first-child .sym-cap').allInnerTexts()).join('|') === '180 سنتيمتر' && /sym-slide/.test(anim));
+  await page.locator('#q-sym').fill('السعودية، لندن، ريال، بنك الراجحي'); await page.waitForSelector('.sym-set:first-child .sym-flag svg', { timeout: 15000 });
+  const caps = await page.locator('.sym-set:first-child .sym-cap').allInnerTexts();
+  log('شريط الرموز', 'الدولة والمدينة والعملة والبنك تظهر بعلم دولتها ويُكتب تحته الاسم', (await page.locator('.sym-set:first-child .sym-flag svg').count()) === 4 && /السعودية/.test(caps[0]) && /لندن/.test(caps[1]) && /ريال سعودي/.test(caps[2]) && /الراجحي/.test(caps[3]), caps.join(' | '));
   await page.locator('#q-sym').fill(''); await page.waitForTimeout(200);
   log('شريط الرموز', 'إذا فرغ الحقل لا تبقى أشكال', (await page.locator('.sym-fig').count()) === 0);
 }
