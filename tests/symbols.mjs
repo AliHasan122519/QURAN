@@ -14,5 +14,10 @@ f = figures('بيضة'); log(f.length === 1 && f[0].icon === 'egg', '«بيضة�
 f = figures('رجل أخضر ٥ متر'); log(f.length === 1 && f[0].icon === '' && f[0].noun === 'رجل' && f[0].measure === '5 متر', 'an unknown noun keeps its word, Arabic digits become 0-9 and the unit written is kept', j('رجل أخضر ٥ متر'));
 f = figures('قلم أزرق وكتاب أحمر'); log(f.length === 2 && f[0].icon === 'pen' && f[1].icon === 'book' && f[1].color === '#d62f2f', 'two symbols joined by «و»', j('قلم أزرق وكتاب أحمر'));
 f = figures('جبل وزنه 5 وسيف طوله 90 سم'); log(f.length === 2 && f[0].measure === '5 كيلوغرام' && f[1].measure === '90 سنتيمتر', 'the unit follows the attribute (weight → kg) or the one written (سم → سنتيمتر)', j('جبل وزنه 5 وسيف طوله 90 سم'));
+f = figures('ثلاثة خواتم ذهبية كبيرة، 2 جرس صغير مكسور'); log(f.length === 2 && f[0].count === 3 && f[0].scale > 1 && f[0].color === '#d4a017' && f[1].count === 2 && f[1].scale < 1 && f[1].tags.join() === 'مكسور', 'count words and digits, size words, a detail kept as a tag', JSON.stringify(f.map((x) => [x.count, x.scale, x.tags])));
+f = figures('حصان سريع أخضر'); log(f.length === 1 && f[0].tags.join() === 'سريع' && f[0].color === '#2e9e4f', 'a word after the noun is kept as a detail');
+f = figures('جوال أسود، ثلاجة بيضا، عربية حمرا، طيارة زرقا، لابتوب فضي، شاشة كبيرة، سيكل أخضر، لوري');
+log(f.map((x) => x.icon).join() === 'phone,fridge,car,plane,laptop,tv,bike,truck' && f[1].color === '#ffffff' && f[2].color === '#d62f2f' && f[5].scale > 1, 'colloquial and standard words: devices, appliances, transport', f.map((x) => x.icon).join());
+f = figures('مفتاح ذهبي، عين، ساعة'); log(f.map((x) => x.icon).join() === 'key,eye,clock', 'a word belongs to its first figure (مفتاح، عين، ساعة)', f.map((x) => x.icon).join());
 f = figures('   '); log(f.length === 0, 'nothing written, nothing drawn');
 console.log(fails ? `FAILED: ${fails}` : 'ALL PASSED'); process.exit(fails ? 1 : 0);

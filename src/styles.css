@@ -534,6 +534,12 @@ html[data-theme="dark"] .lib-actions .lib-dl, html[data-theme="dark"] .lib-actio
 .sym-box { width: min(60rem, calc(100% - 1.5rem)); margin: 0 auto 1rem; display: grid; gap: .7rem; }
 .sym-box textarea { width: 100%; padding: .7rem .9rem; border-radius: .9rem; border: 1.5px solid var(--border); background: var(--card); color: var(--ink); font: inherit; font-size: 1rem; line-height: 1.9; resize: vertical; }
 .sym-box textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
-.sym-row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: flex-start; }
+.sym-marquee { overflow: hidden; direction: rtl; border-radius: .9rem; }
+.sym-track { display: flex; width: max-content; animation: sym-slide linear infinite; }
+.sym-set { display: flex; gap: .6rem; padding-inline-end: .6rem; align-items: flex-start; }
+.sym-marquee:hover .sym-track, .sym-marquee:focus-within .sym-track, .sym-marquee:active .sym-track { animation-play-state: paused; }
+@keyframes sym-slide { from { transform: translateX(0); } to { transform: translateX(50%); } }
+@media (prefers-reduced-motion: reduce) { .sym-marquee { overflow-x: auto; } .sym-track { animation: none; } .sym-set[aria-hidden="true"] { display: none; } }
+.sym-draw { display: flex; align-items: center; justify-content: center; gap: .15rem; min-height: 5.6rem; }
 .sym-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .5rem .6rem; border: 1px solid var(--border); border-radius: .9rem; background: var(--card); min-width: 6.4rem; }
-.sym-cap { font-size: .85rem; color: var(--ink); text-align: center; }
+.sym-cap { font-size: .85rem; color: var(--ink); text-align: center; max-width: 11rem; }
