@@ -2,7 +2,7 @@
 import { build } from 'esbuild'; import { mkdtempSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
 const out = join(mkdtempSync(join(tmpdir(), 'sym-')), 't.mjs');
 await build({ stdin: { contents: `export * from '${process.cwd()}/src/lib/symbols'; export * from '${process.cwd()}/src/lib/emoji';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error' });
-const { figures, buildEmoji, findEmoji, flagEmoji, tint } = await import(out);
+const { figures, buildEmoji, findEmoji, flagEmoji, colorMatrix, filterId } = await import(out);
 import { readFileSync } from 'node:fs'; const IX = buildEmoji(JSON.parse(readFileSync('content/emoji.json', 'utf8')).h);
 let fails = 0; const log = (ok, what, d = '') => { if (!ok) fails++; console.log(ok ? 'PASS' : 'FAIL', '|', what, d ? '— ' + d : ''); };
 const j = (s) => JSON.stringify(figures(s).map((f) => [f.icon, f.colorName, f.shape, f.measure]));
@@ -33,6 +33,6 @@ log(em('ثعبان') === '🐍' && em('موز') === '🍌' && em('قنفذ') ===
 log(em('سيارة') === '🚗' && em('طائرة') === '✈️' && em('قلب') !== '', 'plural and article forms find the emoji', em('كراسي'));
 log(em('الدراجات') !== '' && em('سيارات') === '🚗', 'the article and a plural ending are ignored', em('الدراجات') + em('سيارات'));
 log(flagEmoji('SA') === '🇸🇦' && flagEmoji('EU') === '🇪🇺', 'a country code is its flag emoji');
-log(tint('#d62f2f').includes('hue-rotate') && tint('#ffffff').includes('brightness') && tint('#1b1b1b').includes('0.15'), 'the colour of an emoji is a filter (white and black are lightness)');
+log(colorMatrix('#d62f2f').split(' ').length === 20 && filterId('#D62F2F') === 'sym-t-d62f2f' && Number(colorMatrix('#ff0000').split(' ')[4]) > 0.4 && Number(colorMatrix('#ff0000').split(' ')[9]) === 0, 'the colour of an emoji is a colour matrix of exactly that colour (red keeps no green or blue)');
 log(IX.rows.length > 2000, 'the file holds every emoji of the keyboards', String(IX.rows.length));
 console.log(fails ? `FAILED: ${fails}` : 'ALL PASSED'); process.exit(fails ? 1 : 0);

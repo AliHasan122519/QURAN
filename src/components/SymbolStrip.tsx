@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { figures, type Figure } from '../lib/symbols';
-import { buildEmoji, exactEmoji, findEmoji, flagEmoji, tint, ICON_EMOJI, KIND_EMOJI, type EmojiIndex } from '../lib/emoji';
+import { buildEmoji, exactEmoji, findEmoji, flagEmoji, colorMatrix, filterId, ICON_EMOJI, KIND_EMOJI, type EmojiIndex } from '../lib/emoji';
 import { parseJson } from '../lib/data';
 
 /** the emoji of a figure: a country, a city or a bank by its flag, a brand by its kind, anything else by its name (the emoji of the keyboards) */
@@ -12,7 +12,7 @@ function emojiOf(f: Figure, ix: EmojiIndex | null): string {
   return ix && f.noun ? findEmoji(ix, f.noun) : '';
 }
 function Fig({ f, ix }: { f: Figure; ix: EmojiIndex | null }) {
-  const e = f.entity; const em = emojiOf(f, ix); const size = Math.round(66 * f.scale); const filter = f.color ? tint(f.color) : undefined;
+  const e = f.entity; const em = emojiOf(f, ix); const size = Math.round(66 * f.scale); const filter = f.color ? `url(#${filterId(f.color)})` : undefined;
   const cap = e ? (e.kind === 'currency' ? `${e.label}${e.symbol ? ' ' + e.symbol : ''}` : e.kind === 'country' ? e.label : e.kind === 'brand' ? [e.label, ...f.tags].join(' ') : `${e.label} — ${e.sub ?? ''}`.replace(/ — $/, '')) : [f.measure, ...f.tags].filter(Boolean).join(' · ');
   const word = f.word ?? f.noun; const capText = e ? [cap, f.measure].filter(Boolean).join(' · ') : cap; // the word the user wrote stands under the figure
   const one = (k: number) => em
@@ -32,6 +32,7 @@ export function SymbolStrip({ load }: { load: (rel: string) => Promise<ArrayBuff
   useEffect(() => { if (!asked || ix) return; let dead = false; load('emoji.json').then((b) => { if (!dead && b) setIx(buildEmoji(parseJson<{ h: [string, string, string][] }>(b).h)); }).catch(() => undefined); return () => { dead = true; }; }, [asked, ix, load]);
   return (
     <section className="sym-box" aria-label="الرموز">
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">{[...new Set(figs.map((f) => f.color).filter(Boolean))].map((c) => <filter key={c} id={filterId(c)} colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values={colorMatrix(c)} /></filter>)}</svg>
       <label className="sr" htmlFor="q-sym">اكتب هنا</label>
       <textarea id="q-sym" rows={2} dir="rtl" value={q} placeholder="اكتب هنا" onChange={(e) => setQ(e.target.value)} />
       {figs.length > 0 && (

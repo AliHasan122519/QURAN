@@ -48,10 +48,10 @@ export const ICON_EMOJI: Record<string, string> = {
 };
 /** the emoji of a brand's kind (a mark is not drawn: the kind of thing it is) */
 export const KIND_EMOJI: Record<string, string> = { 'جوال': '📱', 'تقنية': '💻', 'مطعم': '🍔', 'سيارة': '🚗', 'ملابس': '👕', 'مواد غذائية': '🥫', 'متجر': '🛒', 'بنك وشركة': '🏢', 'طيران': '✈️', 'فنادق': '🏨', 'رياضة': '⚽', 'ألعاب وترفيه': '🎮', 'جمال وعناية': '🧴' };
-/** a filter that turns an emoji to the colour that was written (the shading stays): grey → sepia → the hue → saturated */
-export function tint(hex: string): string {
-  const n = parseInt(hex.slice(1), 16); const r = (n >> 16) & 255; const g = (n >> 8) & 255; const b = n & 255; const mx = Math.max(r, g, b); const mn = Math.min(r, g, b);
-  if (mx - mn < 24) return mx > 200 ? 'grayscale(1) brightness(2.4)' : mx < 60 ? 'grayscale(1) brightness(0.15)' : `grayscale(1) brightness(${(mx / 150).toFixed(2)})`;
-  let h = 0; const d = mx - mn; if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h = Math.round(h * 60 + 360) % 360;
-  const l = (mx + mn) / 510; return `grayscale(1) sepia(1) hue-rotate(${(h - 38 + 360) % 360}deg) saturate(${(3 + d / 60).toFixed(1)}) brightness(${(0.55 + l).toFixed(2)})`;
+/** a colour matrix that paints an emoji in exactly the colour written: its lightness (the shading, the eyes, the edges) stays and the hue is the colour's own (full strength where the emoji is mid-light) */
+export function colorMatrix(hex: string): string {
+  const n = parseInt(hex.slice(1), 16); const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255); const a = 0.5; const b = 0.9;
+  const row = (t: number) => `${(b * t * 0.2126).toFixed(4)} ${(b * t * 0.7152).toFixed(4)} ${(b * t * 0.0722).toFixed(4)} 0 ${(a * t).toFixed(4)}`;
+  return `${row(c[0])} ${row(c[1])} ${row(c[2])} 0 0 0 1 0`;
 }
+export const filterId = (hex: string) => 'sym-t-' + hex.replace('#', '').toLowerCase();
