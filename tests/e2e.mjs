@@ -494,9 +494,8 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   const jp = page.locator('#panel-jummal');
   await jp.locator('input').fill('بسم الله الرحمن الرحيم'); await page.waitForTimeout(300);
   log('حساب الجمل', 'مجموع «بسم الله الرحمن الرحيم» 786 بالأرقام 0-9، وجمل كل كلمة', (await jp.locator('.ab-total-n').innerText()) === '786' && (await jp.locator('.ab-word-n').allInnerTexts()).join(',') === '102,66,329,289');
-  await jp.locator('input').fill('سعد'); await jp.locator('.ab-opt', { hasText: 'المغربي' }).click(); await page.waitForTimeout(200);
-  log('حساب الجمل', 'الترتيب المغربي: «سعد» 374 بدل 134 المشرقي', (await jp.locator('.ab-total-n').innerText()) === '374' && (await jp.locator('.ab-opt[aria-pressed="true"]').innerText()) === 'المغربي');
-  await jp.locator('.ab-opt', { hasText: 'المشرقي' }).click(); await page.waitForTimeout(200);
+  await jp.locator('input').fill('سعد'); await page.waitForTimeout(200);
+  log('حساب الجمل', 'لا زر للترتيب: «سعد» 134 دائماً', (await jp.locator('.ab-opt').count()) === 0 && (await jp.locator('.ab-total-n').innerText()) === '134');
   log('حساب الجمل', 'الحروف بقيمها تحت كل كلمة، وبلا سطر توضيحي أو زر بحث', (await jp.locator('.ab-letter').count()) === 3 && (await jp.locator('.hint, button.go').count()) === 0 && (await jp.locator('.ab-total-n').innerText()) === '134');
   await page.goto(URL_); await page.waitForTimeout(800);
 }

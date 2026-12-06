@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Calculator } from 'lucide-react';
 import type { Doc } from '../lib/types';
-import { compute, parseTable, type Order } from '../lib/abjad';
+import { compute, parseTable } from '../lib/abjad';
 
-/** «حساب الجمل»: the value of what is typed, word by word and letter by letter, in the eastern or the western order of the abjad. */
+/** «حساب الجمل»: the value of what is typed, word by word and letter by letter,. */
 export function AbjadPanel({ docs, placeholder = 'اكتب هنا' }: { docs: Doc[]; placeholder?: string }) {
-  const table = useMemo(() => parseTable(docs), [docs]); const [q, setQ] = useState(''); const [order, setOrder] = useState<Order>('east');
-  const r = useMemo(() => compute(q, table, order), [q, table, order]);
+  const table = useMemo(() => parseTable(docs), [docs]); const [q, setQ] = useState('');
+  const r = useMemo(() => compute(q, table), [q, table]);
   return (
     <div className="space">
       <form className="sform" onSubmit={(e) => e.preventDefault()}>
@@ -14,10 +14,6 @@ export function AbjadPanel({ docs, placeholder = 'اكتب هنا' }: { docs: Do
           <Calculator size={20} className="field-ic" aria-hidden="true" />
           <label className="sr" htmlFor="q-jummal">{placeholder}</label>
           <input id="q-jummal" value={q} dir="rtl" enterKeyHint="done" autoComplete="off" placeholder={placeholder} onChange={(e) => setQ(e.target.value)} />
-        </div>
-        <div className="ab-order" role="group" aria-label="ترتيب الحروف">
-          <button type="button" className="ab-opt" aria-pressed={order === 'east'} onClick={() => setOrder('east')}>المشرقي</button>
-          <button type="button" className="ab-opt" aria-pressed={order === 'west'} onClick={() => setOrder('west')}>المغربي</button>
         </div>
       </form>
       {r.words.length > 0 && (

@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "version": 494,
- "updated": "2026-12-06T17:24:26Z",
+ "version": 495,
+ "updated": "2026-12-06T18:12:47Z",
  "apk": {
   "versionCode": 29942988,
   "url": "https://github.com/AliHasan122519/QURAN/releases/download/apk-latest/alboheth-quran.apk",
@@ -69,7 +69,7 @@
    "label": "حساب الجمل",
    "kind": "generic",
    "file": "jummal.json",
-   "sha256": "e498d2866fbdeccdeee3da8ebd87c813393959e592489ddca99cb4e7c5930c8e",
+   "sha256": "489b3ef70f924a0dadd0efd408e4225ef0bdc8ca1b2356dd0d7959088a538662",
    "count": 28,
    "card": "abjad",
    "placeholder": "اكتب هنا"

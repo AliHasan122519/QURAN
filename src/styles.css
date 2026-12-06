@@ -512,9 +512,6 @@ html[data-theme="dark"] .lib-actions .lib-dl, html[data-theme="dark"] .lib-actio
 .own-wait { color: #555; font-size: .85rem; padding: 1rem; text-align: center; }
 
 /* «حساب الجمل» */
-.ab-order { display: flex; gap: .5rem; margin-top: .6rem; }
-.ab-opt { flex: 1; height: 2.6rem; border-radius: .8rem; border: 1.5px solid var(--border); background: var(--card); color: var(--ink); font: inherit; cursor: pointer; }
-.ab-opt[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
 .ab-total { display: flex; justify-content: center; padding: 1rem; }
 .ab-total-n { font-size: 3rem; font-weight: 800; color: var(--gold); line-height: 1.2; }
 .ab-word-head { display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; }
