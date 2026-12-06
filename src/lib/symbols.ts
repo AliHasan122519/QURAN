@@ -7,7 +7,7 @@ import { normalize, tokens, queryStem } from './arabic';
 import { entityAt, type Entity } from './entities';
 import { brandAt } from './brands';
 import { dialectVariants } from './dialect';
-export interface Figure { noun: string; icon: string; color: string; colorName: string; shape: string; measure: string; count: number; scale: number; tags: string[]; entity?: Entity }
+export interface Figure { noun: string; icon: string; color: string; colorName: string; shape: string; measure: string; count: number; scale: number; tags: string[]; entity?: Entity; word?: string }
 const COLORS: Record<string, string> = {
   احمر: '#d62f2f', حمراء: '#d62f2f', حمرا: '#d62f2f', احمره: '#d62f2f', اخضر: '#2e9e4f', خضراء: '#2e9e4f', خضرا: '#2e9e4f', ابيض: '#ffffff', بيضاء: '#ffffff', بيضا: '#ffffff', ازرق: '#2f6fd6', زرقاء: '#2f6fd6', زرقا: '#2f6fd6',
   اصفر: '#f2c200', صفراء: '#f2c200', صفرا: '#f2c200', اسود: '#1b1b1b', سوداء: '#1b1b1b', سودا: '#1b1b1b', برتقالي: '#f28a1c', برتقاليه: '#f28a1c', بنفسجي: '#8a45c8', بنفسجيه: '#8a45c8', وردي: '#f06aa6', ورديه: '#f06aa6',
@@ -182,10 +182,10 @@ export function figures(raw: string): Figure[] {
     for (let i = 0; i < ws.length; i++) {
       if (['بنك', 'مصرف', 'البنك', 'المصرف', 'مدينه', 'مدينة', 'دوله', 'دولة', 'عمله', 'عملة', 'علم', 'شعار', 'شعارات', 'فرع'].includes(ws[i]) && ws[i + 1] && entityAt(ws, i + 1)) continue;
       const bh = brandAt(ws, i); const sw = stem(ws[i]);
-      if (bh && !isNum(ws[i]) && !entityAt(ws, i) && !(bh.n === 1 && (NOUNS[sw] !== undefined || COLORS[sw] !== undefined || SHAPES[sw] !== undefined || SIZES[sw] !== undefined))) { flush(); out.push({ noun: bh.e.label, icon: '', color: '', colorName: '', shape: '', measure: '', count: 1, scale: 1, tags: bh.model ? [bh.model] : [], entity: bh.e }); i += bh.n - 1; start(); continue; }
+      if (bh && !isNum(ws[i]) && !entityAt(ws, i) && !(bh.n === 1 && (NOUNS[sw] !== undefined || COLORS[sw] !== undefined || SHAPES[sw] !== undefined || SIZES[sw] !== undefined))) { flush(); out.push({ noun: bh.e.label, icon: '', color: '', colorName: '', shape: '', measure: '', count: 1, scale: 1, tags: bh.model ? [bh.model] : [], entity: bh.e, word: ws.slice(i, i + bh.n - (bh.model ? bh.model.split(' ').length : 0)).join(' ') }); i += bh.n - 1; start(); continue; }
       const ph = phraseAt(ws, i); if (ph) { const c0 = cur!; if (c0.icon && c0.noun.length) { flush(); start(); } cur!.icon = ph.icon; cur!.noun.push(ws.slice(i, i + ph.n).join(' ')); i += ph.n - 1; continue; }
       const hit = entityAt(ws.map((x) => (x.length > 2 && x.startsWith('و') && !entityAt([x], 0) ? x.slice(1) : x)), i);
-      if (hit && !isNum(ws[i])) { flush(); out.push({ noun: hit.e.label, icon: '', color: '', colorName: '', shape: '', measure: '', count: 1, scale: 1, tags: [], entity: hit.e }); i += hit.n - 1; start(); continue; }
+      if (hit && !isNum(ws[i])) { flush(); out.push({ noun: hit.e.label, icon: '', color: '', colorName: '', shape: '', measure: '', count: 1, scale: 1, tags: [], entity: hit.e, word: ws.slice(i, i + hit.n).join(' ') }); i += hit.n - 1; start(); continue; }
       const raw0 = ws[i]; const conj = raw0.length > 1 && raw0.startsWith('و') && !COLORS[stem(raw0)] && !NOUNS[stem(raw0)] && (NOUNS[stem(raw0.slice(1))] !== undefined);
       const w = conj ? raw0.slice(1) : raw0; const s = stem(w); const n = normalize(w); const c = cur!;
       if (raw0 === 'و' || (conj && c.noun.length)) { if (c.noun.length && (raw0 !== 'و' || nounAt(i + 1))) { flush(); start(); } if (raw0 === 'و') continue; }

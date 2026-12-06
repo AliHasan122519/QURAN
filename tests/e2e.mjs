@@ -537,6 +537,7 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   const caps = await page.locator('.sym-set:first-child .sym-cap').allInnerTexts(); const ems = await page.locator('.sym-set:first-child .sym-emoji').allInnerTexts();
   log('شريط الرموز', 'الدولة والمدينة والعملة والبنك تظهر بإيموجي علم دولتها ويُكتب تحته الاسم', ems[0] === '🇸🇦' && ems[1] === '🇬🇧' && ems[2] === '🇸🇦' && ems.includes('🏦') && /السعودية/.test(caps[0]) && /لندن/.test(caps[1]) && /ريال سعودي/.test(caps[2]) && /الراجحي/.test(caps[3]), caps.join(' | ') + ' / ' + ems.join(''));
   await page.locator('#q-sym').fill('ثعبان أصفر، سيارة، طائرة، قلب، موز'); await page.waitForTimeout(600);
+  log('شريط الرموز', 'تحت كل رمز الكلمة التي كتبها المستخدم', (await page.locator('.sym-word').allInnerTexts()).join('|') === 'ثعبان|سيارة|طائرة|قلب|موز', (await page.locator('.sym-word').allInnerTexts()).join('|'));
   log('شريط الرموز', 'الأشياء ووسائل التنقل من إيموجي لوحة المفاتيح', (await page.locator('.sym-emoji').allInnerTexts()).join('') === '🐍🚗✈️❤️🍌', (await page.locator('.sym-emoji').allInnerTexts()).join(''));
   await page.locator('#q-sym').fill('شمسية، كاميرا، دراجة بخارية، قنفذ'); await page.waitForTimeout(600);
   log('شريط الرموز', 'ما ليس في القاموس القديم يُؤخذ من ملف الإيموجي كاملاً (دراجة بخارية 🏍️، قنفذ 🦔)', /🏍️/.test((await page.locator('.sym-emoji').allInnerTexts()).join('')) && /🦔/.test((await page.locator('.sym-emoji').allInnerTexts()).join('')), (await page.locator('.sym-emoji').allInnerTexts()).join(''));

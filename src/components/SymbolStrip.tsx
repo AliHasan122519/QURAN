@@ -14,13 +14,15 @@ function emojiOf(f: Figure, ix: EmojiIndex | null): string {
 function Fig({ f, ix }: { f: Figure; ix: EmojiIndex | null }) {
   const e = f.entity; const em = emojiOf(f, ix); const size = Math.round(66 * f.scale); const filter = f.color ? tint(f.color) : undefined;
   const cap = e ? (e.kind === 'currency' ? `${e.label}${e.symbol ? ' ' + e.symbol : ''}` : e.kind === 'country' ? e.label : e.kind === 'brand' ? [e.label, ...f.tags].join(' ') : `${e.label} — ${e.sub ?? ''}`.replace(/ — $/, '')) : [f.measure, ...f.tags].filter(Boolean).join(' · ');
+  const word = f.word ?? f.noun; const capText = e ? [cap, f.measure].filter(Boolean).join(' · ') : cap; // the word the user wrote stands under the figure
   const one = (k: number) => em
     ? <span key={k} className={`sym-shape${f.shape ? ' sym-shape-' + f.shape : ''}`} style={f.shape && f.color ? ({ '--c': f.color } as React.CSSProperties) : undefined}><span className="sym-emoji" role="img" aria-label={`${f.noun}${f.colorName ? ' ' + f.colorName : ''}`} style={{ fontSize: size, filter }}>{em}</span></span>
     : <span key={k} className="sym-tile" role="img" aria-label={f.noun} style={{ background: f.color || undefined, width: size + 20, height: size + 20 }}>{f.noun}</span>;
   return (
     <figure className="sym-fig">
       <div className="sym-draw">{e?.kind === 'currency' && e.symbol && <b className="sym-cur" aria-hidden="true">{e.symbol}</b>}{Array.from({ length: Math.min(f.count, 12) }, (_, k) => one(k))}{e?.kind === 'bank' && <span className="sym-emoji sym-sub" aria-hidden="true">{flagEmoji(e.code)}</span>}</div>
-      {(cap || f.measure) && <figcaption className="sym-cap">{e ? [cap, f.measure].filter(Boolean).join(' · ') : cap}</figcaption>}
+      {word && <figcaption className="sym-word">{word}</figcaption>}
+      {capText && <figcaption className="sym-cap">{capText}</figcaption>}
     </figure>
   );
 }
