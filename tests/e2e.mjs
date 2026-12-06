@@ -544,8 +544,8 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   await page.locator('#q-sym').fill('خاتم أحمر، حصان أخضر، فستان أحمر طوله 180');
   await page.waitForTimeout(300);
   log('شريط الرموز', 'حقل فوق الخانات؛ كل رمز مكتوب يُرسم شكلاً بجانب الآخر بلونه', above && (await page.locator('.sym-set:first-child .sym-fig').count()) === 3 && (await page.locator('.sym-fig svg').first().getAttribute('aria-label')).includes('أحمر'));
-  const anim = await page.evaluate(() => getComputedStyle(document.querySelector('.sym-track')).animationName);
-  log('شريط الرموز', 'القياس يُكتب تحت الشكل بوحدته: «180 سنتيمتر»، والأشكال تتحرك أفقياً (شريط متحرك)', (await page.locator('.sym-set:first-child .sym-cap').allInnerTexts()).join('|') === '180 سنتيمتر' && /sym-slide/.test(anim));
+  const anim = await page.evaluate(() => { const m = getComputedStyle(document.querySelector('.sym-marquee')); return m.overflowX + '|' + getComputedStyle(document.querySelector('.sym-track')).animationName; });
+  log('شريط الرموز', 'القياس يُكتب تحت الشكل بوحدته: «180 سنتيمتر»، والأشكال في شريط أفقي يحركه المستخدم بيده (تمرير) لا تلقائياً', (await page.locator('.sym-set:first-child .sym-cap').allInnerTexts()).join('|') === '180 سنتيمتر' && anim === 'auto|none');
   await page.locator('#q-sym').fill('السعودية، لندن، ريال، بنك الراجحي'); await page.waitForSelector('.sym-set:first-child .sym-flag svg', { timeout: 15000 });
   const caps = await page.locator('.sym-set:first-child .sym-cap').allInnerTexts();
   log('شريط الرموز', 'الدولة والمدينة والعملة والبنك تظهر بعلم دولتها ويُكتب تحته الاسم', (await page.locator('.sym-set:first-child .sym-flag svg').count()) === 4 && /السعودية/.test(caps[0]) && /لندن/.test(caps[1]) && /ريال سعودي/.test(caps[2]) && /الراجحي/.test(caps[3]), caps.join(' | '));

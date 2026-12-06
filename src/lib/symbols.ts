@@ -150,7 +150,9 @@ add('rainc', 'مطره');
 add('lightning', 'رعد');
 add('tornado', 'اعصار');
 add('truck', 'لوري تريلا وانيت دينا'); add('car', 'كار مركبه مركبات عربيه'); add('bike', 'سيكل بسكليت'); add('ship', 'باخره'); add('plane', 'جت'); add('tractor', 'بلدوزر'); add('smartphone', 'سمارت'); add('laptop', 'نوت بوك');
-const stem = (w: string) => { const n = normalize(w); return queryStem(n); };
+const baseStem = (w: string) => queryStem(normalize(w));
+/** the form of the word the dictionary knows: itself, then without a plural / pronoun ending, then the feminine form */
+const stem = (w: string): string => { const b = baseStem(w); if (NOUNS[b] !== undefined || COLORS[b] !== undefined || SHAPES[b] !== undefined || SIZES[b] !== undefined) return b; for (const e of ['ات', 'ون', 'ين', 'ان', 'ها', 'هم', 'ه', 'ي', 'ا']) if (b.length - e.length >= 3 && b.endsWith(e)) { const r = b.slice(0, -e.length); for (const c of [r, r + 'ه']) if (NOUNS[c] !== undefined) return c; } return b; };
 const isNum = (t: string) => /^[0-9٠-٩]+(?:[.,٫][0-9٠-٩]+)?$/.test(t);
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 const toWest = (s: string) => s.replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d))).replace('٫', '.');

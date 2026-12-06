@@ -52,16 +52,14 @@ function Fig({ f, flags }: { f: Figure; flags: Flags | null }) {
 export function SymbolStrip() {
   const [q, setQ] = useState(''); const figs = useMemo(() => figures(q), [q]); const [flags, setFlags] = useState<Flags | null>(null); const needFlags = figs.some((f) => f.entity);
   useEffect(() => { if (needFlags && !flags) import('country-flag-icons/string/3x2').then((m) => setFlags(m as unknown as Flags)).catch(() => undefined); }, [needFlags, flags]);
-  const dur = Math.max(14, figs.reduce((a, f) => a + 2.5 + f.count * 1.2, 0));
   return (
     <section className="sym-box" aria-label="الرموز">
       <label className="sr" htmlFor="q-sym">اكتب هنا</label>
       <textarea id="q-sym" rows={2} dir="rtl" value={q} placeholder="اكتب هنا" onChange={(e) => setQ(e.target.value)} />
       {figs.length > 0 && (
         <div className="sym-marquee" role="group" aria-live="polite" tabIndex={0}>
-          <div className="sym-track" style={{ animationDuration: `${dur}s` }}>
+          <div className="sym-track">
             <div className="sym-set">{figs.map((f, i) => <Fig key={i} f={f} flags={flags} />)}</div>
-            <div className="sym-set" aria-hidden="true">{figs.map((f, i) => <Fig key={i} f={f} flags={flags} />)}</div>
           </div>
         </div>
       )}
