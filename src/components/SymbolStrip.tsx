@@ -25,17 +25,17 @@ function shapePath(sh: string): JSX.Element | null {
 type Flags = Record<string, string>;
 /** the real photograph of a thing written without a colour (a colour asks for the drawn figure, which has it); null while it comes, when there is none, or without the internet */
 function usePhoto(f: Figure): Photo | null {
-  const [p, setP] = useState<Photo | null>(null); const bank = f.entity?.kind === 'bank'; const want = (bank || !f.entity) && !f.shape && f.noun.trim().length >= 2;
+  const [p, setP] = useState<Photo | null>(null); const bank = f.entity?.kind === 'bank' || f.entity?.kind === 'brand'; const want = (bank || !f.entity) && !f.shape && f.noun.trim().length >= 2;
   useEffect(() => { if (!want) { setP(null); return; } let dead = false; (bank ? logoFor(f.noun) : f.color ? stickerFor(f.noun, f.colorName) : photoFor(f.noun)).then((x) => { if (!dead) setP(x); }).catch(() => undefined); return () => { dead = true; }; }, [want, bank, f.noun, f.color, f.colorName]);
   return p;
 }
 function Fig({ f, flags }: { f: Figure; flags: Flags | null }) {
   const photo = usePhoto(f); const [bad, setBad] = useState(false);
   if (f.entity) {
-    const e = f.entity; const cap = e.kind === 'currency' ? `${e.label}${e.symbol ? ' ' + e.symbol : ''}` : e.kind === 'country' ? e.label : `${e.label} — ${e.sub ?? ''}`;
+    const e = f.entity; const cap = e.kind === 'brand' ? [e.label, ...f.tags].join(' ') : e.kind === 'currency' ? `${e.label}${e.symbol ? ' ' + e.symbol : ''}` : e.kind === 'country' ? e.label : `${e.label} — ${e.sub ?? ''}`;
     return (
       <figure className="sym-fig">
-        <div className="sym-draw">{e.kind === 'currency' && e.symbol && <b className="sym-cur" aria-hidden="true">{e.symbol}</b>}{photo && !bad ? <img className="sym-photo" src={photo.url} alt={e.label} title={photo.title} loading="lazy" referrerPolicy="no-referrer" onError={() => setBad(true)} style={{ height: '88px' }} /> : flags?.[e.code] ? <span className="sym-flag" role="img" aria-label={e.sub ?? e.label} dangerouslySetInnerHTML={{ __html: flags[e.code] }} /> : <span className="sym-flag sym-flag-wait" />}</div>
+        <div className="sym-draw">{e.kind === 'brand' && !(photo && !bad) && <span className="sym-brand" aria-label={e.label}>{e.label}</span>}{e.kind === 'currency' && e.symbol && <b className="sym-cur" aria-hidden="true">{e.symbol}</b>}{photo && !bad ? <img className="sym-photo" src={photo.url} alt={e.label} title={photo.title} loading="lazy" referrerPolicy="no-referrer" onError={() => setBad(true)} style={{ height: '88px' }} /> : e.kind === 'brand' ? null : flags?.[e.code] ? <span className="sym-flag" role="img" aria-label={e.sub ?? e.label} dangerouslySetInnerHTML={{ __html: flags[e.code] }} /> : <span className="sym-flag sym-flag-wait" />}</div>
         <figcaption className="sym-cap">{cap.replace(/ — $/, '')}{f.measure ? ` · ${f.measure}` : ''}</figcaption>
       </figure>
     );

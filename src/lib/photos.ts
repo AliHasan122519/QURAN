@@ -12,6 +12,8 @@ const variants = (t: string): Set<string> => { const n = norm(t); const b = n.le
 const pick = (word: string, pages: { title: string; thumbnail?: { source: string } }[]): Photo | null => {
   const w = variants(word);
   for (const p of pages) { if (!p.thumbnail?.source) continue; const t = variants(p.title.replace(/\s*\(.*\)\s*/, '')); if ([...t].some((x) => w.has(x))) return { url: p.thumbnail.source, title: p.title }; }
+  const ws = norm(word).split(' ').filter(Boolean);                       // a phrase («كرة أرضية»): the article whose title holds all its words
+  if (ws.length >= 2) for (const p of pages) if (p.thumbnail?.source && ws.every((x) => norm(p.title).includes(x))) return { url: p.thumbnail.source, title: p.title };
   return null;
 };
 export const parsePhoto = pick;
@@ -44,7 +46,7 @@ export function logoFor(name: string, f: typeof fetch = fetch): Promise<Photo | 
   const k = 'logo:' + norm(name); const c = cached(k); if (c !== undefined) return Promise.resolve(c); let p = mem.get(k); if (p) return p;
   p = (async () => {
     const j = await getJson(`https://ar.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=0&gsrlimit=5&gsrsearch=${encodeURIComponent(name)}&prop=pageimages&piprop=thumbnail&pithumbsize=240&redirects=1`, f); if (!j) return null;
-    const ws = norm(name).split(' ').filter(Boolean); const pages = (Object.values(j.query?.pages ?? {}) as { title: string; index?: number; thumbnail?: { source: string } }[]).sort((a, b) => (a.index ?? 9) - (b.index ?? 9));
+    const ws = norm(name).split(' ').filter(Boolean); if (!ws.length) return null; const pages = (Object.values(j.query?.pages ?? {}) as { title: string; index?: number; thumbnail?: { source: string } }[]).sort((a, b) => (a.index ?? 9) - (b.index ?? 9));
     const hit = pages.find((x) => x.thumbnail?.source && ws.every((w) => norm(x.title).includes(w))); const ph = hit ? { url: hit.thumbnail!.source, title: hit.title } : null; keep(k, ph); return ph;
   })();
   mem.set(k, p); p.then((x) => { if (!x) mem.delete(k); }); return p;

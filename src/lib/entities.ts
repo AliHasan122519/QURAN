@@ -4,8 +4,8 @@
  * (the flag of the country of the bank, its name under it — a bank's logo is not drawn: logos are marks that are not ours to copy).
  */
 import { normalize, tokens, queryStem } from './arabic';
-export type Kind = 'country' | 'city' | 'currency' | 'bank';
-export interface Entity { kind: Kind; code: string; label: string; sub?: string; symbol?: string }
+export type Kind = 'country' | 'city' | 'currency' | 'bank' | 'brand';
+export interface Entity { kind: Kind; code: string; label: string; sub?: string; symbol?: string; query?: string }
 const key = (t: string) => tokens(normalize(t)).map(queryStem).join(' ');
 let MAP: Map<string, Entity> | null = null; let NAMES: Map<string, string> | null = null;
 const regionName = (c: string): string => { try { return new Intl.DisplayNames(['ar'], { type: 'region' }).of(c) ?? c; } catch { return c; } };

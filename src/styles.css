@@ -545,3 +545,4 @@ html[data-theme="dark"] .lib-actions .lib-dl, html[data-theme="dark"] .lib-actio
 .sym-photo { max-width: 11rem; width: auto; object-fit: contain; border-radius: .5rem; background: #fff; }
 .hk-text { margin: 0; line-height: 2.1; color: var(--ink); font-size: 1.05rem; }
 .sym-cur { font-size: 2.2rem; line-height: 1; color: var(--ink); margin-inline-end: .4rem; }
+.sym-brand { display: grid; place-items: center; min-width: 88px; height: 88px; padding: 0 .6rem; border-radius: 1rem; background: var(--card); border: 1.5px solid var(--border); color: var(--ink); font-weight: 700; text-align: center; }

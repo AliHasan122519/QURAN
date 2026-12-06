@@ -5,6 +5,8 @@
  */
 import { normalize, tokens, queryStem } from './arabic';
 import { entityAt, type Entity } from './entities';
+import { brandAt } from './brands';
+import { dialectVariants } from './dialect';
 export interface Figure { noun: string; icon: string; color: string; colorName: string; shape: string; measure: string; count: number; scale: number; tags: string[]; entity?: Entity }
 const COLORS: Record<string, string> = {
   احمر: '#d62f2f', حمراء: '#d62f2f', حمرا: '#d62f2f', احمره: '#d62f2f', اخضر: '#2e9e4f', خضراء: '#2e9e4f', خضرا: '#2e9e4f', ابيض: '#ffffff', بيضاء: '#ffffff', بيضا: '#ffffff', ازرق: '#2f6fd6', زرقاء: '#2f6fd6', زرقا: '#2f6fd6',
@@ -150,6 +152,16 @@ add('rainc', 'مطره');
 add('lightning', 'رعد');
 add('tornado', 'اعصار');
 add('truck', 'لوري تريلا وانيت دينا'); add('car', 'كار مركبه مركبات عربيه'); add('bike', 'سيكل بسكليت'); add('ship', 'باخره'); add('plane', 'جت'); add('tractor', 'بلدوزر'); add('smartphone', 'سمارت'); add('laptop', 'نوت بوك');
+/** nouns of two or three words that mean something else than their first word («كرة أرضية» is not a ball): the whole phrase names the figure, and the encyclopedia is asked for the whole phrase */
+const PHRASES: Record<string, string> = {};
+const phrase = (icon: string, names: string) => names.split('،').forEach((n) => { PHRASES[normalize(n)] = icon; });
+phrase('globe', 'كره ارضيه،الكره الارضيه،كوكب الارض،خريطه العالم،مجسم الارض'); phrase('ball', 'كره قدم،كره سله،كره طائره،كره يد،كره تنس،كره بلياردو،كره غولف،كره الثلج'); phrase('fire', 'كره نار،كره لهب');
+phrase('eye', 'عين ماء،عين فرن،عين الشمس،عين الحسود'); phrase('house', 'بيت شعر،بيت عنكبوت،بيت ابيض'); phrase('drop', 'ماء الورد،ماء زمزم،ماء البحر'); phrase('plane', 'طياره ورق،طياره حربيه،طائره ورقيه');
+phrase('car', 'سياره اسعاف،سياره شرطه،سياره اجره،سياره رياضيه،سياره دفع رباعي'); phrase('smartphone', 'جوال ذكي،هاتف ذكي،هاتف محمول،جهاز جوال'); phrase('cigarette', 'سيجاره الكترونيه،سجاره،شيشه،نارجيله،معسل،فيب،ارجيله');
+phrase('scale', 'ميزان عدل،ميزان حراره'); phrase('moon', 'قمر صناعي،هلال رمضان،بدر التمام'); phrase('coin', 'عمله معدنيه،عمله ذهبيه،قطعه نقديه'); phrase('flag', 'علم السعوديه،رايه بيضاء');
+const phraseAt = (ws: string[], i: number): { icon: string; n: number } | null => { for (let n = Math.min(3, ws.length - i); n >= 2; n--) { const k = normalize(ws.slice(i, i + n).map((x) => x.replace(/^ال(?=.{3})/, '')).join(' ')); const icon = PHRASES[k]; if (icon) return { icon, n }; } return null; };
+/** a word the lists do not know, read in the way the user speaks: the standard word of the same meaning that the dictionary of dialects gives, if it names a figure */
+const viaDialect = (w: string): string => { try { for (const v of dialectVariants(w, true).variants.slice(1)) for (const t of normalize(v).split(' ')) { const ic = NOUNS[baseStem(t)]; if (ic) return ic; } } catch { /* none */ } return ''; };
 const baseStem = (w: string) => queryStem(normalize(w));
 /** the form of the word the dictionary knows: itself, then without a plural / pronoun ending, then the feminine form */
 const stem = (w: string): string => { const b = baseStem(w); if (NOUNS[b] !== undefined || COLORS[b] !== undefined || SHAPES[b] !== undefined || SIZES[b] !== undefined) return b; for (const e of ['ات', 'ون', 'ين', 'ان', 'ها', 'هم', 'ه', 'ي', 'ا']) if (b.length - e.length >= 3 && b.endsWith(e)) { const r = b.slice(0, -e.length); for (const c of [r, r + 'ه']) if (NOUNS[c] !== undefined) return c; } return b; };
@@ -169,6 +181,9 @@ export function figures(raw: string): Figure[] {
     const nounAt = (k: number) => !!ws[k] && NOUNS[stem(ws[k])] !== undefined;
     for (let i = 0; i < ws.length; i++) {
       if (['بنك', 'مصرف', 'البنك', 'المصرف', 'مدينه', 'مدينة', 'دوله', 'دولة', 'عمله', 'عملة', 'علم', 'شعار', 'شعارات', 'فرع'].includes(ws[i]) && ws[i + 1] && entityAt(ws, i + 1)) continue;
+      const bh = brandAt(ws, i); const sw = stem(ws[i]);
+      if (bh && !isNum(ws[i]) && !entityAt(ws, i) && !(bh.n === 1 && (NOUNS[sw] !== undefined || COLORS[sw] !== undefined || SHAPES[sw] !== undefined || SIZES[sw] !== undefined))) { flush(); out.push({ noun: bh.e.label, icon: '', color: '', colorName: '', shape: '', measure: '', count: 1, scale: 1, tags: bh.model ? [bh.model] : [], entity: bh.e }); i += bh.n - 1; start(); continue; }
+      const ph = phraseAt(ws, i); if (ph) { const c0 = cur!; if (c0.icon && c0.noun.length) { flush(); start(); } cur!.icon = ph.icon; cur!.noun.push(ws.slice(i, i + ph.n).join(' ')); i += ph.n - 1; continue; }
       const hit = entityAt(ws.map((x) => (x.length > 2 && x.startsWith('و') && !entityAt([x], 0) ? x.slice(1) : x)), i);
       if (hit && !isNum(ws[i])) { flush(); out.push({ noun: hit.e.label, icon: '', color: '', colorName: '', shape: '', measure: '', count: 1, scale: 1, tags: [], entity: hit.e }); i += hit.n - 1; start(); continue; }
       const raw0 = ws[i]; const conj = raw0.length > 1 && raw0.startsWith('و') && !COLORS[stem(raw0)] && !NOUNS[stem(raw0)] && (NOUNS[stem(raw0.slice(1))] !== undefined);
@@ -191,6 +206,7 @@ export function figures(raw: string): Figure[] {
       if (SHAPES[n]) { c2.shape = SHAPES[n]; continue; }
       if (NOUNS[s] && !c2.icon) { c2.icon = NOUNS[s]; c2.noun.push(w); continue; }
       if (NOUNS[s] && c2.icon && c2.noun.length) { flush(); start(); cur!.icon = NOUNS[s]; cur!.noun.push(w); continue; }
+      if (!c2.icon && !c2.noun.length) { const dv = viaDialect(w); if (dv) { c2.icon = dv; c2.noun.push(w); continue; } }
       if (c2.icon) c2.tags.push(w); else c2.noun.push(w);                                  // after the noun: a detail the user gave (kept as a word under the figure); before it: part of the name
     }
   }

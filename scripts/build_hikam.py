@@ -61,9 +61,8 @@ for pat, book in [('*DurarHikam*', 'درر الحكم للثعالبي'), ('*Nat
     print(book, len(rows) - n0)
 print('rows', len(rows))
 # the short sayings of «نهج البلاغة» already copied for the tab of the citations (the same digital text)
-refs = json.load(open('content/istishhad_refs.json', encoding='utf8'))['h'] if os.path.exists('content/istishhad_refs.json') else []
-for text, source, kind in refs:
-    if kind == 'hikma': add(text, source)
+refs = json.load(open('data/hikam/nahj.json', encoding='utf8'))
+for text, source in refs: add(text, source)
 print('rows', len(rows))
 CL.publish_file('hikam_refs.json', {'v': 1, 'h': rows})
 CL.publish('hikam', 'الحكم', 'generic', {'h': [['الحكم', '', '']]}, 1, extra={'card': 'hikam', 'placeholder': 'اكتب هنا'})

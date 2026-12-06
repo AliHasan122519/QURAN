@@ -4,7 +4,7 @@
  */
 import type { Doc, Lookup } from './types';
 import { normalize, tokens, queryStem } from './arabic';
-import { split } from './istishhad';
+const split = (raw: string): string[] => [...new Set(raw.split(/[\n\r،,؛;/\\|.؟?!:ـ—–]+|\s-\s|\s-|-\s/).map((s) => s.trim().replace(/\s+/g, ' ')).filter((s) => s.length >= 2))].slice(0, 12);
 export interface TLine { text: string; source: string; head: boolean }
 export interface TGroup { symbol: string; lines: TLine[] }
 export interface Eng { has(src: string): boolean; lookup(src: string, q: string): Lookup }
