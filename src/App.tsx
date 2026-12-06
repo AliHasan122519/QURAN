@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Calculator, Download, Layers, Link2 } from 'lucide-react';
+import { Calculator, Download, Layers, Link2, Quote } from 'lucide-react';
 import { ICONS } from './components/icons';
 import { ThemeToggle } from './components/ThemeToggle';
 import { UpdateDialog } from './components/UpdateDialog';
@@ -16,6 +16,7 @@ import type { Doc, Kind, Manifest, SourceId } from './lib/types';
 import { SearchPanel, type SourceState } from './components/SearchPanel';
 import { AbjadPanel } from './components/AbjadPanel';
 import { SymbolStrip } from './components/SymbolStrip';
+import { HikamPanel } from './components/HikamPanel';
 import { TashbihPanel } from './components/TashbihPanel';
 import { IstishhadPanel } from './components/IstishhadPanel';
 
@@ -62,7 +63,7 @@ export function App() {
           const docs = await loadTab(t, c);
           if (dead) return;
           if (!docs) { set('absent'); continue; }
-          if (t.drawer || t.card === 'abjad' || t.card === 'istishhad' || t.card === 'tashbih') { setLists((p) => ({ ...p, [t.id]: docs })); performance.mark('tab:' + t.id); set('ready'); continue; }      // not searched with the tabs: shown by the side menu
+          if (t.drawer || t.card === 'abjad' || t.card === 'istishhad' || t.card === 'tashbih' || t.card === 'hikam') { setLists((p) => ({ ...p, [t.id]: docs })); performance.mark('tab:' + t.id); set('ready'); continue; }      // not searched with the tabs: shown by the side menu
           await eng.addSource(t.id, docs, t.kind, { refFirst: t.card === 'meaning', smart: t.smart, cap: t.card === 'verse' ? 200 : undefined }); await eng.finalize(); performance.mark('tab:' + t.id); set('ready');
         } catch { set('error'); }
       }
@@ -125,7 +126,7 @@ export function App() {
 
       <section className="sheet">
         <div className="tabs" role="tablist" aria-label="مصادر البحث">
-          {tabs.map(({ id, label, kind, card }) => { const Icon = card === 'abjad' ? Calculator : card === 'istishhad' ? Link2 : card === 'tashbih' ? Layers : ICONS[kind]; return (
+          {tabs.map(({ id, label, kind, card }) => { const Icon = card === 'abjad' ? Calculator : card === 'istishhad' ? Link2 : card === 'tashbih' ? Layers : card === 'hikam' ? Quote : ICONS[kind]; return (
             <button key={id} role="tab" id={`tab-${id}`} aria-selected={tab === id} aria-controls={`panel-${id}`} data-state={tab === id ? 'active' : 'inactive'} className="tab" onClick={() => setTab(id)}>
               <Icon size={16} />{label}
             </button>
@@ -133,7 +134,7 @@ export function App() {
         </div>
         {tabs.map((t) => (
           <div key={t.id} role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={tab !== t.id}>
-            {t.card === 'abjad' ? <AbjadPanel docs={lists[t.id] ?? []} placeholder={t.placeholder} /> : t.card === 'tashbih' ? <TashbihPanel engine={engine} ready={states.books === 'ready'} placeholder={t.placeholder} /> : t.card === 'istishhad' ? <IstishhadPanel engine={engine} active={tab === t.id} load={loadFile} ready={['quran', 'jami', 'amthal'].every((s) => states[s] === 'ready')} placeholder={t.placeholder} /> : <SearchPanel tab={t} engine={engine} state={states[t.id] ?? 'loading'} retry={() => { setEngine(new Engine()); setAttempt((a) => a + 1); }} />}
+            {t.card === 'abjad' ? <AbjadPanel docs={lists[t.id] ?? []} placeholder={t.placeholder} /> : t.card === 'hikam' ? <HikamPanel active={tab === t.id} load={loadFile} placeholder={t.placeholder} /> : t.card === 'tashbih' ? <TashbihPanel engine={engine} ready={states.books === 'ready'} placeholder={t.placeholder} /> : t.card === 'istishhad' ? <IstishhadPanel engine={engine} active={tab === t.id} load={loadFile} ready={['quran', 'jami', 'amthal'].every((s) => states[s] === 'ready')} placeholder={t.placeholder} /> : <SearchPanel tab={t} engine={engine} state={states[t.id] ?? 'loading'} retry={() => { setEngine(new Engine()); setAttempt((a) => a + 1); }} />}
           </div>
         ))}
       </section>

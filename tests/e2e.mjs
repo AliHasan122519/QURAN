@@ -16,7 +16,7 @@ page.on('pageerror', (e) => errors.push('pageerror: ' + e.message)); page.on('co
 const toNum = (s) => +String(s).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '');
 const TAB = { quran: 'القرآن الكريم', jami: 'السنة النبوية', amthal: 'الأمثال', alfiya: 'النظم', books: 'الكتب', shawahid: 'أبيات الإستشهاد' };
 const panel = (t) => page.locator(`#panel-${t}`);
-const go = async () => { await page.goto(URL_); await page.waitForFunction(() => document.querySelector('#panel-quran button.go') && !document.querySelector('#panel-quran .pulse'), null, { timeout: 30000 }); await page.waitForFunction(() => document.querySelectorAll('.tab').length === 9); await page.waitForTimeout(1800); };
+const go = async () => { await page.goto(URL_); await page.waitForFunction(() => document.querySelector('#panel-quran button.go') && !document.querySelector('#panel-quran .pulse'), null, { timeout: 30000 }); await page.waitForFunction(() => document.querySelectorAll('.tab').length === 10); await page.waitForTimeout(1800); };
 const search = async (t, q) => { await page.getByRole('tab', { name: TAB[t] }).click(); await panel(t).locator('input').fill(q); await panel(t).locator('button.go').click(); await panel(t).locator('article, .soft').first().waitFor({ timeout: 20000 }); await page.waitForTimeout(350); };
 const cards = (t) => panel(t).locator('article.verse-card');
 const stats = async (t) => (await panel(t).locator('.stats').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
@@ -27,7 +27,7 @@ await page.screenshot({ path: 'tests/screenshots/home.png' });
 // ---------- structure = the original ----------
 const h1 = await page.locator('h1').innerText(); log('مطابقة الأصل', 'العنوان «الباحث القرآني»', h1.trim() === 'الباحث القرآني');
 log('مطابقة الأصل', 'الصفحة الرئيسية: العنوان فقط، بلا شارة ولا فقرة تعريف', (await page.locator('.hero h1').count()) === 1 && (await page.locator('.badge-top').count()) === 0 && (await page.locator('.hero p').count()) === 0);
-log('مطابقة الأصل', 'تسعة تبويبات: القرآن الكريم، السنة النبوية، الأمثال، النظم (الألفية الوردية والعبير)، الكتب، أبيات الإستشهاد، حساب الجمل', JSON.stringify(await page.locator('.tab').allInnerTexts()) === JSON.stringify(['القرآن الكريم', 'السنة النبوية', 'الأمثال', 'النظم', 'الكتب', 'أبيات الإستشهاد', 'حساب الجمل', 'الاستشهاد المترابط', 'التشبيه']));
+log('مطابقة الأصل', 'عشرة تبويبات: القرآن الكريم، السنة النبوية، الأمثال، النظم (الألفية الوردية والعبير)، الكتب، أبيات الإستشهاد، حساب الجمل', JSON.stringify(await page.locator('.tab').allInnerTexts()) === JSON.stringify(['القرآن الكريم', 'السنة النبوية', 'الأمثال', 'النظم', 'الكتب', 'أبيات الإستشهاد', 'حساب الجمل', 'الاستشهاد المترابط', 'التشبيه', 'الحكم']));
 log('مطابقة الأصل', 'حقل البحث في القرآن يحمل «اكتب هنا» بلا أمثلة ولا سطر توضيحي', (await panel('quran').locator('input').getAttribute('placeholder')) === 'اكتب هنا' && (await panel('quran').locator('.hint').count()) === 0);
 for (const id of ['quran', 'jami', 'amthal', 'alfiya', 'books', 'shawahid']) log('حقول البحث', `حقل «${id}» نصه «اكتب هنا» فقط`, (await panel(id).locator('input').getAttribute('placeholder')) === 'اكتب هنا');
 log('مطابقة الأصل', 'الحالة الأولى: لا رسالة توضيحية قبل البحث', (await panel('quran').locator('.soft').count()) === 0);
@@ -69,7 +69,7 @@ await search('jami', 'قشطة'); log('الحالات', 'لا نتائج ← «�
 const allTxt = await page.evaluate(() => document.body.innerText);
 log('المصادر', 'لا أثر لصحيح البخاري/مسلم في الواجهة', !/صحيح البخاري|صحيح مسلم/.test(await page.locator('.hero, .tabs').allInnerTexts().then((a) => a.join(' '))));
 const dataReq = [...new Set(requests.filter((u) => /\/content\//.test(u)).map((u) => u.split('/').pop()))];
-log('المصادر', 'لا تُحمَّل بيانات سوى مصادر الموقع', dataReq.length > 0 && dataReq.every((f) => /^(quran|jami|amthal|alfiya|books|shawahid|jummal|istishhad|tashbih|istishhad_refs|assistant|ruaa|anbiya|muabbirun|qawaid|ruyahadith|muqaranat|kutubtabir|nazm|kutubfiras|about|manifest)\./.test(f)), dataReq.join(', '));
+log('المصادر', 'لا تُحمَّل بيانات سوى مصادر الموقع', dataReq.length > 0 && dataReq.every((f) => /^(quran|jami|amthal|alfiya|books|shawahid|jummal|istishhad|tashbih|hikam|hikam_refs|istishhad_refs|assistant|ruaa|anbiya|muabbirun|qawaid|ruyahadith|muqaranat|kutubtabir|nazm|kutubfiras|about|manifest)\./.test(f)), dataReq.join(', '));
 
 // ---------- الألفية الوردية ----------
 await search('alfiya', 'الأسد'); const at = await panel('alfiya').innerText();
@@ -191,7 +191,7 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
 {
   await page.goto(URL_); await page.waitForFunction(() => document.querySelector('button.menu-toggle'), null, { timeout: 30000 }); await page.waitForTimeout(1200);
   log('القائمة الجانبية', 'زر «المزيد» في أعلى الصفحة وله اسم وصول', (await page.locator('button.menu-toggle').getAttribute('aria-label')) === 'المزيد');
-  log('القائمة الجانبية', 'قسم «رؤى عبّرت» ليس تبويباً (تبقى تسعة تبويبات)', (await page.getByRole('tab').count()) === 9 && !(await page.getByRole('tab', { name: /رؤى/ }).count()));
+  log('القائمة الجانبية', 'قسم «رؤى عبّرت» ليس تبويباً (تبقى عشرة تبويبات)', (await page.getByRole('tab').count()) === 10 && !(await page.getByRole('tab', { name: /رؤى/ }).count()));
   await page.click('button.menu-toggle'); await page.waitForSelector('.drawer');
   log('القائمة الجانبية', 'تنفتح قائمة «المزيد» الجانبية وفيها زر «رؤى عبّرت»', (await page.locator('.drawer-head h2').innerText()) === 'المزيد' && (await page.locator('.drawer .drawer-item', { hasText: 'رؤى عبّرت' }).count()) === 1);
   { const ics = await page.locator('.drawer .drawer-item .drawer-ic svg').count(), its = await page.locator('.drawer .drawer-item').count();
@@ -415,7 +415,7 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   await page.goto(URL_); await page.waitForTimeout(1500);
   const tabNames = await page.locator('[role="tab"]').allInnerTexts();
   await search('books', 'استئناس حكم غيب');
-  log('كتب الفراسة', 'ليست من مراجع «الكتب»: لا تبويب بها، وعبارة من نصها لا تُرجع شيئاً في بحث «الكتب»', tabNames.length === 9 && !tabNames.some((x) => /كتب علم/.test(x)) && (await cards('books').count()) === 0, tabNames.join('|') + ' / ' + (await cards('books').count()));
+  log('كتب الفراسة', 'ليست من مراجع «الكتب»: لا تبويب بها، وعبارة من نصها لا تُرجع شيئاً في بحث «الكتب»', tabNames.length === 10 && !tabNames.some((x) => /كتب علم/.test(x)) && (await cards('books').count()) === 0, tabNames.join('|') + ' / ' + (await cards('books').count()));
   // «الأمثال»: مجمع الأمثال
   await page.goto(URL_); await page.waitForTimeout(1200); await search('amthal', 'إن من البيان لسحرا');
   log('الأمثال', 'مجمع الأمثال: «إن من البيان لسحرا» مع شرحه', /إن من البيان لسحرا/.test(await panel('amthal').innerText()) && (await cards('amthal').count()) > 0);
@@ -489,7 +489,7 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   // ---------- «حساب الجمل»: آخر خانة بين الخانات الرئيسية ----------
   await page.goto(URL_); await page.waitForTimeout(1500);
   const tabsNow = await page.locator('[role="tab"]').allInnerTexts();
-  log('حساب الجمل', 'خانة رئيسية بهذا الاسم، وهي آخر الخانات', tabsNow.length === 9 && /حساب الجمل/.test(tabsNow[6]) && /الاستشهاد المترابط/.test(tabsNow[7]), tabsNow.join('|'));
+  log('حساب الجمل', 'خانة رئيسية بهذا الاسم، وهي آخر الخانات', tabsNow.length === 10 && /حساب الجمل/.test(tabsNow[6]) && /الاستشهاد المترابط/.test(tabsNow[7]), tabsNow.join('|'));
   await page.locator('[role="tab"]', { hasText: 'حساب الجمل' }).click(); await page.waitForTimeout(600);
   const jp = page.locator('#panel-jummal');
   await jp.locator('input').fill('بسم الله الرحمن الرحيم'); await page.waitForTimeout(300);
@@ -527,6 +527,16 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   // ---------- «التشبيه» ----------
   await page.goto(URL_); await page.waitForTimeout(1500);
   await page.locator('[role="tab"]', { hasText: 'التشبيه' }).click(); await page.waitForTimeout(600);
+  {
+    await page.getByRole('tab', { name: 'الحكم' }).click();
+    const hp = page.locator('#panel-hikam');
+    await hp.locator('input').fill('أمي'); await page.waitForFunction(() => !document.querySelector('#panel-hikam button.go').disabled, null, { timeout: 60000 });
+    await hp.locator('button.go').click(); await hp.locator('article').first().waitFor({ timeout: 20000 });
+    const txt = await hp.innerText(); const n = await hp.locator('article').count();
+    log('الحكم', 'كلمة «أمي» تُرجع حكماً فيها الأم/الوالدين، وتحت كل حكمة مصدرها', n >= 20 && /(أم|الأم|أمه|والد)/.test(txt) && (await hp.locator('.ist-src').first().innerText()).length > 3, String(n));
+    await hp.locator('button.more').click(); log('الحكم', 'عرض المزيد يزيد النتائج', (await hp.locator('article').count()) > n);
+  }
+  await page.locator('[role="tab"]', { hasText: 'التشبيه' }).click(); await page.waitForTimeout(300);
   const tp = page.locator('#panel-tashbih');
   await page.waitForFunction(() => !document.querySelector('#panel-tashbih button.go[disabled]') || true, null, { timeout: 5000 });
   await tp.locator('input').fill('قلم ـ بيض'); await page.waitForFunction(() => document.querySelector('#panel-tashbih input').value.length > 0);
@@ -549,6 +559,11 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   await page.locator('#q-sym').fill('السعودية، لندن، ريال، بنك الراجحي'); await page.waitForSelector('.sym-set:first-child .sym-flag svg', { timeout: 15000 });
   const caps = await page.locator('.sym-set:first-child .sym-cap').allInnerTexts();
   log('شريط الرموز', 'الدولة والمدينة والعملة والبنك تظهر بعلم دولتها ويُكتب تحته الاسم', (await page.locator('.sym-set:first-child .sym-flag svg').count()) === 4 && /السعودية/.test(caps[0]) && /لندن/.test(caps[1]) && /ريال سعودي/.test(caps[2]) && /الراجحي/.test(caps[3]), caps.join(' | '));
+  await page.route('**/ar.wikipedia.org/w/api.php**', (r) => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ query: { pages: { 1: { title: 'سيجارة', index: 1, thumbnail: { source: 'https://upload.test/cig.png' } } } } }) }));
+  await page.route('https://upload.test/**', (r) => r.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') }));
+  await page.locator('#q-sym').fill('سيجارة، خاتم أحمر'); await page.waitForSelector('.sym-set:first-child img.sym-photo', { timeout: 15000 });
+  log('شريط الرموز', 'اللفظ بلا لون يأخذ صورة حقيقية من الإنترنت (ويكيبيديا)، واللفظ الملوّن يبقى شكلاً مرسوماً بلونه', (await page.locator('.sym-set:first-child img.sym-photo').count()) === 1 && (await page.locator('.sym-set:first-child .sym-fig').count()) === 2);
+  await page.unroute('**/ar.wikipedia.org/w/api.php**');
   await page.locator('#q-sym').fill(''); await page.waitForTimeout(200);
   log('شريط الرموز', 'إذا فرغ الحقل لا تبقى أشكال', (await page.locator('.sym-fig').count()) === 0);
 }

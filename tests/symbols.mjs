@@ -1,8 +1,8 @@
 // «شريط الرموز» (src/lib/symbols.ts): what is read from what the user writes — the noun (the figure), the colour, the shape word and the measure with its unit.  usage: node tests/symbols.mjs
 import { build } from 'esbuild'; import { mkdtempSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
 const out = join(mkdtempSync(join(tmpdir(), 'sym-')), 't.mjs');
-await build({ stdin: { contents: `export * from '${process.cwd()}/src/lib/symbols';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error' });
-const { figures } = await import(out);
+await build({ stdin: { contents: `export * from '${process.cwd()}/src/lib/symbols'; export { parsePhoto } from '${process.cwd()}/src/lib/photos';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error' });
+const { figures, parsePhoto } = await import(out);
 let fails = 0; const log = (ok, what, d = '') => { if (!ok) fails++; console.log(ok ? 'PASS' : 'FAIL', '|', what, d ? '— ' + d : ''); };
 const j = (s) => JSON.stringify(figures(s).map((f) => [f.icon, f.colorName, f.shape, f.measure]));
 let f = figures('خاتم أحمر، حصان أخضر، شمس بيضاء، كرة زرقاء، جرس دائري أصفر');
@@ -22,5 +22,8 @@ f = figures('مفتاح ذهبي، عين، ساعة'); log(f.map((x) => x.icon)
 f = figures('السعودية، الرياض، ريال، بنك الراجحي، دولار أمريكي، مصر');
 log(f.length === 6 && f.map((x) => x.entity?.kind).join() === 'country,city,currency,bank,currency,country' && f.map((x) => x.entity?.code).join() === 'SA,SA,SA,SA,US,EG', 'a country, a city, a currency, a bank: each is the flag of its country', f.map((x) => x.entity?.code + ':' + x.entity?.label).join(' | '));
 f = figures('يورو 50، لندن، الإمارات العربية المتحدة، الأهلي، طوكيو'); log(f[0].entity?.code === 'EU' && f[0].measure === '50' && f[1].entity?.code === 'GB' && f[2].entity?.code === 'AE' && f[3].entity?.kind === 'bank' && f[4].entity?.code === 'JP', 'euro with its amount, London, the Emirates by its full name, a bank by its short name, Tokyo', f.map((x) => x.entity?.code).join());
+const pg = (title, src) => ({ title, thumbnail: src ? { source: src } : undefined });
+log(parsePhoto('سيجارة', [pg('سيجارة إلكترونية', 'u1'), pg('سيجارة', 'u2')])?.url === 'u2', 'a photo is taken only from the article whose title IS the word');
+log(parsePhoto('شيشة', [pg('نرجيلة', 'u1')]) === null && parsePhoto('سيارات', [pg('سيارة', 'u3')])?.url === 'u3' && parsePhoto('دخان', [pg('دخان', null)]) === null, 'another thing is never given; a plural gets its singular; an article without picture gives none');
 f = figures('   '); log(f.length === 0, 'nothing written, nothing drawn');
 console.log(fails ? `FAILED: ${fails}` : 'ALL PASSED'); process.exit(fails ? 1 : 0);

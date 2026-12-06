@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "version": 489,
- "updated": "2026-12-06T15:18:35Z",
+ "version": 494,
+ "updated": "2026-12-06T17:24:26Z",
  "apk": {
   "versionCode": 29942941,
   "url": "https://github.com/AliHasan122519/QURAN/releases/download/apk-latest/alboheth-quran.apk",
@@ -92,6 +92,16 @@
    "sha256": "af0c73c4e97ce840972eae326ab831fca8ffb3320d857db91b0af472f90bdb7c",
    "count": 1,
    "card": "tashbih",
+   "placeholder": "اكتب هنا"
+  },
+  {
+   "id": "hikam",
+   "label": "الحكم",
+   "kind": "generic",
+   "file": "hikam.json",
+   "sha256": "533b7037f0030ca0d9fbcebb68a8e0ed36f80352dd00452e44a9eddbe66dccaa",
+   "count": 1,
+   "card": "hikam",
    "placeholder": "اكتب هنا"
   },
   {
@@ -1314,6 +1324,11 @@
    "file": "istishhad_refs.json",
    "sha256": "95762e93899f4ac78189e7e064213d5589ddab89a9f86b245327de0445c68dbe",
    "size": 2525819
+  },
+  {
+   "file": "hikam_refs.json",
+   "sha256": "d94cd347b601ddf1d306c8fc1556eef0258cb38f09f4e9b9a93382588e4056a2",
+   "size": 2808289
   }
  ]
 }
