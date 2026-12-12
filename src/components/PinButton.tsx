@@ -12,3 +12,7 @@ export function PinButton({ on, onClick, fav, onFav }: { on: boolean; onClick: (
 export function FavToggle({ open, onClick }: { open: boolean; onClick: () => void }) {
   return <button type="button" className="fav-toggle" aria-label="المفضلة" aria-expanded={open} onClick={onClick}><Star size={20} aria-hidden="true" fill={open ? 'currentColor' : 'none'} /></button>;
 }
+/** removes a saved text from the favourites: the star alone */
+export function FavButton({ onClick }: { onClick: () => void }) {
+  return <div className="marks"><button type="button" className="fav-btn pin-btn" aria-label="إزالة من المفضلة" aria-pressed="true" onClick={onClick}><Star size={17} aria-hidden="true" fill="currentColor" /></button></div>;
+}

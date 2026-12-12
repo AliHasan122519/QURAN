@@ -65,16 +65,17 @@ function Skeleton() {
 
 const docId = (d: Doc) => d.id;
 /** the card of a document, as the search shows it (a pinned one has no highlighted words) */
-function cardOf(r: Lookup['results'][number], kind: Kind, card: Card | undefined, res?: Lookup): JSX.Element {
+export function cardOf(r: Lookup['results'][number], kind: Kind, card: Card | undefined, res?: Lookup): JSX.Element {
   const words = res?.highlight ?? new Set<string>();
   return kind === 'quran' ? <VerseCard key={r.doc.id} {...r} words={words} /> : kind === 'hadith' ? <HadithCard key={r.doc.id} {...r} words={words} /> : kind === 'poem' ? <PoemCard key={r.doc.id} {...r} words={words} plain={!!res?.section} /> : card === 'meaning' ? <MeaningCard key={r.doc.id} {...r} words={words} query={res ? res.symbol ?? res.query : ''} /> : card === 'verse' ? <ShahidCard key={r.doc.id} {...r} words={words} /> : <GenericCard key={r.doc.id} {...r} words={words} />;
 }
+export const asResult = (doc: Doc) => ({ hit: { id: doc.id, src: doc.src, ord: 0, score: 0, type: 'literal' as const }, doc, matchType: 'نصي' as const, matchedTerm: '' });
 function Pinned({ doc, kind, card, on, onPin, fav, onFav }: { doc: Doc; kind: Kind; card?: Card; on: boolean; onPin: () => void; fav: boolean; onFav: () => void }) {
   const r = { hit: { id: doc.id, src: doc.src, ord: 0, score: 0, type: 'literal' as const }, doc, matchType: 'نصي' as const, matchedTerm: '' };
   return <div className="pinwrap">{cardOf(r, kind, card)}<PinButton on={on} onClick={onPin} fav={fav} onFav={onFav} /></div>;
 }
-type Card = 'hikam' | 'tashbih' | 'abjad' | 'meaning' | 'verse' | 'dream' | 'person' | 'rule' | 'about' | 'library' | 'assistant';
-function Results({ res, kind, card, empty, has, toggle, favs }: { res: Lookup; kind: Kind; has: (d: Doc) => boolean; toggle: (d: Doc) => void; favs: { has: (d: Doc) => boolean; toggle: (d: Doc) => void }; card?: 'hikam' | 'tashbih' | 'abjad' | 'meaning' | 'verse' | 'dream' | 'person' | 'rule' | 'about' | 'library' | 'assistant'; empty: string }) {
+type Card = 'hikam' | 'tashbih' | 'abjad' | 'meaning' | 'verse' | 'dream' | 'person' | 'rule' | 'about' | 'library' | 'assistant' | 'favorites';
+function Results({ res, kind, card, empty, has, toggle, favs }: { res: Lookup; kind: Kind; has: (d: Doc) => boolean; toggle: (d: Doc) => void; favs: { has: (d: Doc) => boolean; toggle: (d: Doc) => void }; card?: 'hikam' | 'tashbih' | 'abjad' | 'meaning' | 'verse' | 'dream' | 'person' | 'rule' | 'about' | 'library' | 'assistant' | 'favorites'; empty: string }) {
   if (!res.results.length) {
     return <div className="soft" role="status">{empty}{res.expansion?.terms.length ? <div className="also">تم البحث أيضاً عن: {res.expansion.terms.slice(0, 8).join('، ')}</div> : null}</div>;
   }

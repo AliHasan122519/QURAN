@@ -69,7 +69,7 @@ await search('jami', 'قشطة'); log('الحالات', 'لا نتائج ← «�
 const allTxt = await page.evaluate(() => document.body.innerText);
 log('المصادر', 'لا أثر لصحيح البخاري/مسلم في الواجهة', !/صحيح البخاري|صحيح مسلم/.test(await page.locator('.hero, .tabs').allInnerTexts().then((a) => a.join(' '))));
 const dataReq = [...new Set(requests.filter((u) => /\/content\//.test(u)).map((u) => u.split('/').pop()))];
-log('المصادر', 'لا تُحمَّل بيانات سوى مصادر الموقع', dataReq.length > 0 && dataReq.every((f) => /^(quran|jami|amthal|alfiya|books|shawahid|jummal|tashbih|hikam|hikam_refs|emoji|assistant|ruaa|anbiya|muabbirun|qawaid|ruyahadith|muqaranat|kutubtabir|nazm|kutubfiras|about|manifest)\./.test(f)), dataReq.join(', '));
+log('المصادر', 'لا تُحمَّل بيانات سوى مصادر الموقع', dataReq.length > 0 && dataReq.every((f) => /^(quran|jami|amthal|alfiya|books|shawahid|jummal|tashbih|hikam|hikam_refs|emoji|assistant|favorites|ruaa|anbiya|muabbirun|qawaid|ruyahadith|muqaranat|kutubtabir|nazm|kutubfiras|about|manifest)\./.test(f)), dataReq.join(', '));
 
 // ---------- الألفية الوردية ----------
 await search('alfiya', 'الأسد'); const at = await panel('alfiya').innerText();
@@ -227,7 +227,7 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   await page.goto(URL_); await page.waitForFunction(() => document.querySelector('button.menu-toggle'), null, { timeout: 30000 }); await page.waitForTimeout(1200);
   await page.click('button.menu-toggle'); await page.waitForSelector('.drawer');
   const items = await page.locator('.drawer .drawer-item .drawer-label').allInnerTexts();
-  log('المزيد', 'أحد عشر زراً أولها «المساعد الذكي»، بأسهم لا بعدّادات', items.join('|') === 'المساعد الذكي|رؤى عبّرت|رؤى الأنبياء والصالحين|المعبِّرون|قواعد علم التعبير|أحاديث الرؤيا|مقارنة المعبِّرين|كتب علم التعبير|نظم علم التعبير|كتب الفراسة|حول التطبيق' && (await page.locator('.drawer-count').count()) === 0 && (await page.locator('.drawer .drawer-go').count()) === 11, items.join('|'));
+  log('المزيد', 'اثنا عشر زراً أولها «المساعد الذكي»، بأسهم لا بعدّادات', items.join('|') === 'المساعد الذكي|المفضلة|رؤى عبّرت|رؤى الأنبياء والصالحين|المعبِّرون|قواعد علم التعبير|أحاديث الرؤيا|مقارنة المعبِّرين|كتب علم التعبير|نظم علم التعبير|كتب الفراسة|حول التطبيق' && (await page.locator('.drawer-count').count()) === 0 && (await page.locator('.drawer .drawer-go').count()) === 12, items.join('|'));
   await page.locator('.drawer-item', { hasText: 'رؤى الأنبياء والصالحين' }).click(); await page.waitForSelector('.panel .dream-card');
   const first = await page.locator('.dream-card').first().innerText();
   log('رؤى الأنبياء والصالحين', 'أول بطاقة رؤيا يوسف من القرآن بنص المصحف ورقم الآية والمرجع', /صاحب الرؤيا: يوسف عليه السلام/.test(first) && /\[يوسف: 4\]/.test(first) && /المرجع: القرآن الكريم — سورة يوسف/.test(first) && (await page.locator('.dream-card').first().locator('.quran-inline').count()) > 0);
@@ -302,7 +302,7 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   await page.goto(URL_); await page.waitForFunction(() => document.querySelector('button.menu-toggle'), null, { timeout: 30000 }); await page.waitForTimeout(1200);
   await page.click('button.menu-toggle'); await page.waitForSelector('.drawer');
   const libItems = await page.locator('.drawer .drawer-item .drawer-label').allInnerTexts();
-  log('المزيد', 'أحد عشر زراً: «المساعد الذكي» أولها، وقوائم الكتب (التعبير ثم النظم ثم الفراسة) قبل «حول التطبيق»', libItems.join('|') === 'المساعد الذكي|رؤى عبّرت|رؤى الأنبياء والصالحين|المعبِّرون|قواعد علم التعبير|أحاديث الرؤيا|مقارنة المعبِّرين|كتب علم التعبير|نظم علم التعبير|كتب الفراسة|حول التطبيق' && (await page.locator('.drawer .drawer-go').count()) === 11, libItems.join('|'));
+  log('المزيد', 'اثنا عشر زراً: «المساعد الذكي» أولها، وقوائم الكتب (التعبير ثم النظم ثم الفراسة) قبل «حول التطبيق»', libItems.join('|') === 'المساعد الذكي|المفضلة|رؤى عبّرت|رؤى الأنبياء والصالحين|المعبِّرون|قواعد علم التعبير|أحاديث الرؤيا|مقارنة المعبِّرين|كتب علم التعبير|نظم علم التعبير|كتب الفراسة|حول التطبيق' && (await page.locator('.drawer .drawer-go').count()) === 12, libItems.join('|'));
   await page.locator('.drawer-item', { hasText: 'كتب علم التعبير' }).click(); await page.waitForSelector('.lib-tile'); await page.waitForTimeout(900);
   const tiles = page.locator('.lib-tile'); const nTiles = await tiles.count();
   const bx = []; for (let i = 0; i < nTiles; i++) bx.push(await tiles.nth(i).boundingBox());
@@ -569,6 +569,17 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   log('المفضلة', 'تبقى المفضلة بعد إعادة الفتح', (await panel('quran').locator('.favs article').count()) === 1);
   await panel('quran').locator('.favs .fav-btn').click();
   log('المفضلة', 'إزالتها من المفضلة', (await panel('quran').locator('.favs article').count()) === 0);
+  // قائمة «المفضلة» في «المزيد»: الخانات التي فيها محفوظ وعددها، وتفتح كل خانة على محفوظاتها
+  await panel('quran').locator('input').fill('الجار'); await panel('quran').locator('button.go').click(); await panel('quran').locator('article').first().waitFor();
+  await panel('quran').locator('.fav-btn').first().click();
+  await page.click('button.menu-toggle'); await page.locator('.drawer .drawer-item', { hasText: 'المفضلة' }).click(); await page.waitForTimeout(400);
+  const cat = page.locator('.fav-cat');
+  log('المفضلة', 'القائمة تعرض الخانة مع عددها (القرآن الكريم ١)', (await cat.count()) === 1 && /القرآن الكريم 1/.test(await cat.first().innerText()), await cat.allInnerTexts().then((a) => a.join('|')));
+  await cat.first().click(); await page.waitForTimeout(300);
+  log('المفضلة', 'الضغط على الخانة يعرض آياتها المحفوظة', (await page.locator('.favs-list article').count()) === 1);
+  await page.locator('.favs-list .fav-btn').click(); await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  log('المفضلة', 'إزالة المحفوظ تفرغ الخانة من القائمة', (await page.locator('.favs-list article').count()) === 0);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
   await page.getByRole('tab', { name: /حساب الجمل/ }).click(); await page.waitForTimeout(400);
   log('التثبيت', 'لا تثبيت في «حساب الجمل»', (await page.locator('.pin-btn:visible').count()) === 0);
 }

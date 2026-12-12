@@ -7,6 +7,7 @@ import { MenuButton, Drawer } from './components/Drawer';
 import { DreamsPanel } from './components/DreamsPanel';
 import { PeoplePanel } from './components/PeoplePanel';
 import { RulesPanel } from './components/RulesPanel';
+import { FavoritesPanel } from './components/FavoritesPanel';
 import { AboutPanel } from './components/AboutPanel';
 import { LibraryPanel } from './components/LibraryPanel';
 import { AssistantPanel } from './components/AssistantPanel';
@@ -101,6 +102,8 @@ export function App() {
       <Drawer open={menu} items={side.map((t) => ({ id: t.id, label: t.menu ?? t.label }))} onPick={(id) => { setMenu(false); setPanel(id); }} onClose={() => setMenu(false)} />
       {opened && (opened.card === 'assistant'
         ? <AssistantPanel title={opened.label} sub={opened.sub} phrases={lists[opened.id] ?? []} lists={lists} engine={engine} load={loadFile} onClose={() => setPanel(null)} />
+        : opened.card === 'favorites'
+        ? <FavoritesPanel title={opened.label} tabs={tabs.filter((t) => t.card !== 'abjad')} onClose={() => setPanel(null)} />
         : opened.card === 'person'
         ? <PeoplePanel title={opened.label} people={lists[opened.id] ?? []} dreams={dreamsOf(lists)} onClose={() => setPanel(null)} />
         : opened.card === 'rule'
