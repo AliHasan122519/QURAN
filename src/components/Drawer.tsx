@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { Menu, X, ChevronLeft } from 'lucide-react';
 
-/** each button of the side menu has its own picture (public/icons/<id>.png, Microsoft Fluent Emoji 3D, MIT licence); a list without one shows the crescent */
+/** each button of the side menu has its own picture (public/icons/<id>.jpg, real photographs from Wikimedia Commons, see ICONS_CREDITS.md); a list without one shows the crescent */
 const ICON_IDS = new Set(['favorites', 'ruaa', 'anbiya', 'muabbirun', 'qawaid', 'muqaranat', 'ruyahadith', 'kutubtabir', 'nazm', 'kutubfiras', 'about']);
-const iconUrl = (id: string) => `${import.meta.env.BASE_URL}icons/${ICON_IDS.has(id) ? id : 'ruaa'}.png`;
+const iconUrl = (id: string) => `${import.meta.env.BASE_URL}icons/${ICON_IDS.has(id) ? id : 'ruaa'}.jpg`;
 
 export interface DrawerItem { id: string; label: string; }
 
