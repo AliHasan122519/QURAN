@@ -74,6 +74,9 @@ for n, i in enumerate(keep):
             if full(o) != full(e): alt = f"{o['a']} … {o['b']}"; break           # a variant that differs only in the way a hamza / alif maqsura is written is the same line
     stat['poet'] += bool(poet); stat['occasion'] += bool(occ)
     rows.append([ref, f"{e['a']} … {e['b']}", '\n'.join([occ, poet, alt]) if (occ or poet or alt) else '', ' · '.join(e['srcs'])])
+# the poems the owner supplied himself (data/shawahid/owner_poems.json): added as they are, one row per bayt
+for p in json.load(open('data/shawahid/owner_poems.json', encoding='utf8')):
+    for a, b in p['lines']: rows.append([p['title'], f'{a} … {b}', '', 'إضافة المالك'])
 CL.publish('shawahid', 'الشعر', 'generic', {'h': rows}, len(rows), extra={'card': 'verse', 'smart': 'full', 'placeholder': 'اكتب هنا',
     'hint': 'اكتب الكلمة ويفهم التطبيق مرادفاتها وما يقابلها بالعامية، وتظهر الأبيات التي ورد فيها المعنى.'})
 print(dict(stat), 'entries', len(rows))
