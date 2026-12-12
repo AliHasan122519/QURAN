@@ -545,6 +545,24 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   await page.locator('#q-sym').fill(''); await page.waitForTimeout(200);
   log('شريط الرموز', 'إذا فرغ الحقل لا تبقى أشكال', (await page.locator('.sym-fig').count()) === 0);
 }
+// ---------- التثبيت ----------
+{
+  await page.goto(URL_); await page.waitForTimeout(2200);
+  const sym = await page.locator('#q-sym').evaluate((e) => e.tagName + '|' + e.closest('.field')); 
+  log('التثبيت', 'حقل الرموز حقل عادي مثل حقل البحث في بقية الخانات', /^INPUT\|/.test(sym) && (await page.locator('#q-sym').evaluate((e) => e.getBoundingClientRect().height)) < 70);
+  await page.getByRole('tab', { name: TAB.quran }).click();
+  await panel('quran').locator('input').fill('الجار'); await panel('quran').locator('button.go').click(); await panel('quran').locator('article').first().waitFor();
+  const first = (await panel('quran').locator('article').first().innerText()).slice(0, 40);
+  await panel('quran').locator('.pin-btn').first().click();
+  await panel('quran').locator('input').fill('الصبر'); await panel('quran').locator('button.go').click(); await page.waitForTimeout(800);
+  log('التثبيت', 'الآية المثبَّتة تبقى ظاهرة بعد بحث آخر', (await panel('quran').locator('.pins article').count()) === 1 && (await panel('quran').locator('.pins').innerText()).includes(first.split('\n')[0].slice(0, 15)));
+  await page.reload(); await page.waitForTimeout(2200); await page.getByRole('tab', { name: TAB.quran }).click();
+  log('التثبيت', 'يبقى التثبيت بعد إعادة فتح الصفحة', (await panel('quran').locator('.pins article').count()) === 1);
+  await panel('quran').locator('.pins .pin-btn').click();
+  log('التثبيت', 'إلغاء التثبيت يزيلها', (await panel('quran').locator('.pins article').count()) === 0);
+  await page.getByRole('tab', { name: /حساب الجمل/ }).click(); await page.waitForTimeout(400);
+  log('التثبيت', 'لا تثبيت في «حساب الجمل»', (await page.locator('.pin-btn:visible').count()) === 0);
+}
 // ---------- الأرقام بالإنجليزية ----------
 {
   await page.goto(URL_); await page.waitForTimeout(1500);

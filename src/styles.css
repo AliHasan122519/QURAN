@@ -528,9 +528,7 @@ html[data-theme="dark"] .lib-actions .lib-dl, html[data-theme="dark"] .lib-actio
 .ist-sum { border-color: var(--gold); }
 
 /* شريط الرموز (أعلى الخانات) */
-.sym-box { width: min(60rem, calc(100% - 1.5rem)); margin: 0 auto 1rem; display: grid; gap: .7rem; }
-.sym-box textarea { width: 100%; padding: .7rem .9rem; border-radius: .9rem; border: 1.5px solid var(--border); background: var(--card); color: var(--ink); font: inherit; font-size: 1rem; line-height: 1.9; resize: vertical; }
-.sym-box textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.sym-box { width: min(53rem, calc(100% - 5rem)); margin: 0 auto 1rem; display: grid; gap: .7rem; }
 .sym-marquee { overflow-x: auto; overflow-y: hidden; direction: rtl; border-radius: .9rem; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; padding-bottom: .3rem; }
 .sym-marquee .sym-fig { scroll-snap-align: start; }
 .sym-track { display: flex; width: max-content; }
@@ -551,3 +549,7 @@ html[data-theme="dark"] .lib-actions .lib-dl, html[data-theme="dark"] .lib-actio
 .sym-emoji { line-height: 1.1; font-family: 'Apple Color Emoji', 'Noto Color Emoji', 'Segoe UI Emoji', sans-serif; } .sym-sub { font-size: 1.6rem; margin-inline-start: .4rem; }
 .sym-tile { display: grid; place-items: center; border-radius: .9rem; border: 1.5px solid var(--border); background: var(--card); color: var(--ink); font-weight: 700; text-align: center; padding: .3rem; overflow-wrap: anywhere; font-size: .95rem; }
 .sym-word { font-weight: 700; color: var(--ink); text-align: center; max-width: 11rem; overflow-wrap: anywhere; }
+.pinwrap { display: grid; gap: .3rem; } .pins { padding-bottom: .6rem; border-bottom: 1px dashed var(--border); margin-bottom: .6rem; }
+.pins .pinwrap, .pins > article { border-inline-start: 3px solid var(--gold); padding-inline-start: .5rem; }
+.pin-btn { justify-self: end; display: inline-flex; align-items: center; gap: .35rem; height: 2rem; padding: 0 .8rem; border-radius: .6rem; border: 1px solid var(--border); background: var(--card); color: var(--ink); font: inherit; font-size: .8rem; cursor: pointer; }
+.pin-btn[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }

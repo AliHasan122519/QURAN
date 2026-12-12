@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react';
 import { Search, Loader2 } from 'lucide-react';
 import type { Engine } from '../lib/engine';
-import type { Kind, Lookup, SourceId, Tab } from '../lib/types';
+import type { Doc, Kind, Lookup, SourceId, Tab } from '../lib/types';
 import { ICONS } from './icons';
 import { toAr } from '../lib/format';
+import { PinButton } from './PinButton';
+import { usePins } from '../lib/pins';
 import { VerseCard, HadithCard, GenericCard, PoemCard, MeaningCard, ShahidCard } from './Cards';
 
 export type SourceState = 'loading' | 'ready' | 'absent' | 'error';
@@ -19,6 +21,7 @@ export function SearchPanel({ tab, engine, state, retry }: { tab: Tab; engine: E
   const src: SourceId = tab.id; const base = CFG[tab.kind] ?? CFG.generic; const cfg = { ...base, placeholder: 'اكتب هنا', hint: tab.hint ?? base.hint, Icon: ICONS[tab.kind] ?? ICONS.generic };
   const [q, setQ] = useState(''); const [busy, setBusy] = useState(false); const [res, setRes] = useState<Lookup | null>(null); const [failed, setFailed] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const { pins, has, toggle } = usePins<Doc>(src, docId);
   const run = (text: string) => {
     const t = text.trim(); if (!t || busy) return;
     setBusy(true); setFailed(false); setQ(''); input.current?.blur();          // the searched term leaves the box by itself once the search is made
@@ -47,7 +50,8 @@ export function SearchPanel({ tab, engine, state, retry }: { tab: Tab; engine: E
       {failed && <div className="err" role="alert">تعذّر إتمام البحث الآن. الرجاء المحاولة مرة أخرى بعد قليل.</div>}
       {state === 'absent' && <div className="soft" role="status"><cfg.Icon size={26} /><p>هذا القسم غير متاح حالياً.</p></div>}
       {(waiting || busy) && !res && <Skeleton />}
-      {!busy && state === 'ready' && res && <Results res={res} kind={tab.kind} card={tab.card} empty={cfg.empty} />}
+      {pins.length > 0 && <div className="space pins" role="region" aria-label="المثبَّت">{pins.map((d) => <Pinned key={d.id} doc={d} kind={tab.kind} card={tab.card} on onPin={() => toggle(d)} />)}</div>}
+      {!busy && state === 'ready' && res && <Results res={res} kind={tab.kind} card={tab.card} empty={cfg.empty} has={has} toggle={toggle} />}
     </div>
   );
 }
@@ -56,7 +60,18 @@ function Skeleton() {
   return <div className="space" aria-hidden="true">{[0, 1, 2].map((i) => <div className="verse-card pulse" key={i} style={{ animationDelay: `${i * 120}ms` }}><div className="sk w32" /><div className="sk" /><div className="sk w11" /><div className="sk w3" /></div>)}</div>;
 }
 
-function Results({ res, kind, card, empty }: { res: Lookup; kind: Kind; card?: 'hikam' | 'tashbih' | 'abjad' | 'meaning' | 'verse' | 'dream' | 'person' | 'rule' | 'about' | 'library' | 'assistant'; empty: string }) {
+const docId = (d: Doc) => d.id;
+/** the card of a document, as the search shows it (a pinned one has no highlighted words) */
+function cardOf(r: Lookup['results'][number], kind: Kind, card: Card | undefined, res?: Lookup): JSX.Element {
+  const words = res?.highlight ?? new Set<string>();
+  return kind === 'quran' ? <VerseCard key={r.doc.id} {...r} words={words} /> : kind === 'hadith' ? <HadithCard key={r.doc.id} {...r} words={words} /> : kind === 'poem' ? <PoemCard key={r.doc.id} {...r} words={words} plain={!!res?.section} /> : card === 'meaning' ? <MeaningCard key={r.doc.id} {...r} words={words} query={res ? res.symbol ?? res.query : ''} /> : card === 'verse' ? <ShahidCard key={r.doc.id} {...r} words={words} /> : <GenericCard key={r.doc.id} {...r} words={words} />;
+}
+function Pinned({ doc, kind, card, on, onPin }: { doc: Doc; kind: Kind; card?: Card; on: boolean; onPin: () => void }) {
+  const r = { hit: { id: doc.id, src: doc.src, ord: 0, score: 0, type: 'literal' as const }, doc, matchType: 'نصي' as const, matchedTerm: '' };
+  return <div className="pinwrap">{cardOf(r, kind, card)}<PinButton on={on} onClick={onPin} /></div>;
+}
+type Card = 'hikam' | 'tashbih' | 'abjad' | 'meaning' | 'verse' | 'dream' | 'person' | 'rule' | 'about' | 'library' | 'assistant';
+function Results({ res, kind, card, empty, has, toggle }: { res: Lookup; kind: Kind; has: (d: Doc) => boolean; toggle: (d: Doc) => void; card?: 'hikam' | 'tashbih' | 'abjad' | 'meaning' | 'verse' | 'dream' | 'person' | 'rule' | 'about' | 'library' | 'assistant'; empty: string }) {
   if (!res.results.length) {
     return <div className="soft" role="status">{empty}{res.expansion?.terms.length ? <div className="also">تم البحث أيضاً عن: {res.expansion.terms.slice(0, 8).join('، ')}</div> : null}</div>;
   }
@@ -71,7 +86,7 @@ function Results({ res, kind, card, empty }: { res: Lookup; kind: Kind; card?: '
       {res.results.map((r, idx) => {
         const head = r.group && (idx === 0 || res.results[idx - 1].group !== r.group)
           ? <h3 className="group-title" key={'g' + idx}>{r.group === 'meaning' ? `معاني «${res.symbol ?? res.query}» (${toAr(res.groups?.meaning ?? 0)})` : `ورد ذكره أيضاً في كلام المعبّرين (${toAr(res.groups?.mention ?? 0)})`}</h3> : null;
-        const el = kind === 'quran' ? <VerseCard key={r.doc.id} {...r} words={res.highlight} /> : kind === 'hadith' ? <HadithCard key={r.doc.id} {...r} words={res.highlight} /> : kind === 'poem' ? <PoemCard key={r.doc.id} {...r} words={res.highlight} plain={!!res.section} /> : card === 'meaning' ? <MeaningCard key={r.doc.id} {...r} words={res.highlight} query={res.symbol ?? res.query} /> : card === 'verse' ? <ShahidCard key={r.doc.id} {...r} words={res.highlight} /> : <GenericCard key={r.doc.id} {...r} words={res.highlight} />;
+        const el = <div className="pinwrap" key={r.doc.id}>{cardOf(r, kind, card, res)}<PinButton on={has(r.doc)} onClick={() => toggle(r.doc)} /></div>;
         return head ? [head, el] : el;
       })}
     </div>

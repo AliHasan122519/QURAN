@@ -2,11 +2,15 @@ import { useState } from 'react';
 import { Layers, Search } from 'lucide-react';
 import type { Engine } from '../lib/engine';
 import { tashbih, type TGroup } from '../lib/tashbih';
+import { PinButton } from './PinButton';
+import { usePins } from '../lib/pins';
+interface Line { symbol: string; text: string; source: string }
+const lid = (x: Line) => x.symbol + '|' + x.source + '|' + x.text;
 
 const STEP = 25;
 /** «التشبيه»: symbols are typed; for each one the lines «الرمز = ما قيل فيه» with their books. */
 export function TashbihPanel({ engine, ready, placeholder = 'اكتب هنا' }: { engine: Engine; ready: boolean; placeholder?: string }) {
-  const [q, setQ] = useState(''); const [res, setRes] = useState<TGroup[] | null>(null); const [shown, setShown] = useState<number[]>([]);
+  const { pins, has, toggle } = usePins<Line>('tashbih', lid); const [q, setQ] = useState(''); const [res, setRes] = useState<TGroup[] | null>(null); const [shown, setShown] = useState<number[]>([]);
   const run = () => { if (!q.trim()) return; const r = tashbih(engine, q); setRes(r); setShown(r.map(() => STEP)); };
   return (
     <div className="space">
@@ -20,6 +24,7 @@ export function TashbihPanel({ engine, ready, placeholder = 'اكتب هنا' }:
           <button type="submit" className="go" disabled={!q.trim() || !ready}><Search size={16} />ابحث</button>
         </div>
       </form>
+      {pins.length > 0 && <div className="space pins" role="region" aria-label="المثبَّت">{pins.map((l) => <article className="verse-card tsh-line" key={lid(l)}><p dir="rtl" className="ist-text"><b className="ist-el">{l.symbol}</b> = {l.text}</p><p dir="rtl" className="ist-src">{l.source}</p><PinButton on onClick={() => toggle(l)} /></article>)}</div>}
       {res && (res.length === 0 ? <div className="soft" role="status">لا توجد نتائج مطابقة.</div> : (
         <div className="space" role="region" aria-label="النتائج" aria-live="polite">
           {res.map((g, gi) => (
@@ -29,6 +34,7 @@ export function TashbihPanel({ engine, ready, placeholder = 'اكتب هنا' }:
                 <article className="verse-card tsh-line" key={i}>
                   <p dir="rtl" className="ist-text"><b className="ist-el">{g.symbol}</b> = {l.text}</p>
                   <p dir="rtl" className="ist-src">{l.source}</p>
+                  <PinButton on={has({ symbol: g.symbol, text: l.text, source: l.source })} onClick={() => toggle({ symbol: g.symbol, text: l.text, source: l.source })} />
                 </article>
               ))}
               {g.lines.length > (shown[gi] ?? STEP) && <button type="button" className="more" onClick={() => setShown((s) => s.map((v, k) => (k === gi ? v + STEP : v)))}>عرض المزيد</button>}

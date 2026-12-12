@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Shapes } from 'lucide-react';
 import { figures, type Figure } from '../lib/symbols';
 import { buildEmoji, exactEmoji, findEmoji, flagEmoji, colorMatrix, filterId, ICON_EMOJI, KIND_EMOJI, type EmojiIndex } from '../lib/emoji';
 import { parseJson } from '../lib/data';
@@ -34,7 +35,7 @@ export function SymbolStrip({ load }: { load: (rel: string) => Promise<ArrayBuff
     <section className="sym-box" aria-label="الرموز">
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">{[...new Set(figs.map((f) => f.color).filter(Boolean))].map((c) => <filter key={c} id={filterId(c)} colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values={colorMatrix(c)} /></filter>)}</svg>
       <label className="sr" htmlFor="q-sym">اكتب هنا</label>
-      <textarea id="q-sym" rows={2} dir="rtl" value={q} placeholder="اكتب هنا" onChange={(e) => setQ(e.target.value)} />
+      <div className="field"><Shapes size={20} className="field-ic" aria-hidden="true" /><input id="q-sym" dir="rtl" value={q} placeholder="اكتب هنا" autoComplete="off" enterKeyHint="done" onChange={(e) => setQ(e.target.value)} /></div>
       {figs.length > 0 && (
         <div className="sym-marquee" role="group" aria-live="polite" tabIndex={0}>
           <div className="sym-track">
