@@ -31,8 +31,8 @@ log('مطابقة الأصل', 'تسعة تبويبات: القرآن الكري
 log('مطابقة الأصل', 'حقل البحث في القرآن يحمل «اكتب هنا» بلا أمثلة ولا سطر توضيحي', (await panel('quran').locator('input').getAttribute('placeholder')) === 'اكتب هنا' && (await panel('quran').locator('.hint').count()) === 0);
 for (const id of ['quran', 'jami', 'amthal', 'alfiya', 'books', 'shawahid']) log('حقول البحث', `حقل «${id}» نصه «اكتب هنا» فقط`, (await panel(id).locator('input').getAttribute('placeholder')) === 'اكتب هنا');
 log('مطابقة الأصل', 'الحالة الأولى: لا رسالة توضيحية قبل البحث', (await panel('quran').locator('.soft').count()) === 0);
-const extras = await page.evaluate(() => ({ links: document.querySelectorAll('a[href]').length, checks: document.querySelectorAll('input[type=checkbox], select').length, nav: document.querySelectorAll('nav, header nav').length, fav: [...document.querySelectorAll('button:not(.theme-toggle)')].some((b) => /المفضلة|السجل|الفلاتر|للأعلى|مشاركة|^نسخ|تغيير الخلفية|الوضع/.test(b.innerText + (b.getAttribute('aria-label') || ''))) }));
-log('مطابقة الأصل', 'لا فلاتر ولا مفضلة ولا سجل ولا قوائم ولا روابط ولا أزرار إضافية (عدا زر الوضع الداكن/الفاتح المطلوب)', extras.links === 0 && extras.checks === 0 && extras.nav === 0 && !extras.fav, JSON.stringify(extras));
+const extras = await page.evaluate(() => ({ links: document.querySelectorAll('a[href]').length, checks: document.querySelectorAll('input[type=checkbox], select').length, nav: document.querySelectorAll('nav, header nav').length, fav: [...document.querySelectorAll('button:not(.theme-toggle):not(.fav-toggle)')].some((b) => /المفضلة|السجل|الفلاتر|للأعلى|مشاركة|^نسخ|تغيير الخلفية|الوضع/.test(b.innerText + (b.getAttribute('aria-label') || ''))) }));
+log('مطابقة الأصل', 'لا فلاتر ولا سجل (والمفضلة نجمة وحدها بلا كلمات) ولا قوائم ولا روابط ولا أزرار إضافية (عدا زر الوضع الداكن/الفاتح المطلوب)', extras.links === 0 && extras.checks === 0 && extras.nav === 0 && !extras.fav, JSON.stringify(extras));
 const geo = await page.evaluate(() => { const g = (s) => document.querySelector(s).getBoundingClientRect(); const c = (s, p) => getComputedStyle(document.querySelector(s))[p]; return { inputH: g('#q-quran').height, inputR: c('#q-quran', 'borderRadius'), btnH: g('#panel-quran button.go').height, btnR: c('#panel-quran button.go', 'borderRadius'), tabR: c('.tab', 'borderRadius'), tabsR: c('.tabs', 'borderRadius') }; });
 log('مطابقة الأصل', 'مقاسات عناصر التحكم كما في الأصل (حقل ٥٦px/١٦، زر ٤٠px/١٢، تبويب ١٢، حاوية ١٦)', Math.round(geo.inputH) === 56 && geo.inputR === '16px' && Math.round(geo.btnH) === 40 && geo.btnR === '12px' && geo.tabR === '12px' && geo.tabsR === '16px', JSON.stringify(geo));
 const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundImage); log('الخلفية', 'خلفية الصفحة الجديدة (تدرجات + نقش هندسي)', /radial-gradient/.test(bg) && /url\(/.test(bg) && /linear-gradient/.test(bg));
@@ -553,13 +553,22 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   await page.getByRole('tab', { name: TAB.quran }).click();
   await panel('quran').locator('input').fill('الجار'); await panel('quran').locator('button.go').click(); await panel('quran').locator('article').first().waitFor();
   const first = (await panel('quran').locator('article').first().innerText()).slice(0, 40);
-  await panel('quran').locator('.pin-btn').first().click();
+  await panel('quran').locator('.pin-btn:not(.fav-btn)').first().click();
   await panel('quran').locator('input').fill('الصبر'); await panel('quran').locator('button.go').click(); await page.waitForTimeout(800);
   log('التثبيت', 'الآية المثبَّتة تبقى ظاهرة بعد بحث آخر', (await panel('quran').locator('.pins article').count()) === 1 && (await panel('quran').locator('.pins').innerText()).includes(first.split('\n')[0].slice(0, 15)));
   await page.reload(); await page.waitForTimeout(2200); await page.getByRole('tab', { name: TAB.quran }).click();
   log('التثبيت', 'يبقى التثبيت بعد إعادة فتح الصفحة', (await panel('quran').locator('.pins article').count()) === 1);
-  await panel('quran').locator('.pins .pin-btn').click();
+  await panel('quran').locator('.pins .pin-btn:not(.fav-btn)').click();
   log('التثبيت', 'إلغاء التثبيت يزيلها', (await panel('quran').locator('.pins article').count()) === 0);
+  await panel('quran').locator('input').fill('الجار'); await panel('quran').locator('button.go').click(); await panel('quran').locator('article').first().waitFor();
+  await panel('quran').locator('.fav-btn').first().click();
+  log('المفضلة', 'أيقونتان فقط بلا كلمات تحت النتيجة (تثبيت ونجمة)', (await panel('quran').locator('.marks').first().innerText()).trim() === '' && (await panel('quran').locator('.marks button').count()) >= 2);
+  await panel('quran').locator('.fav-toggle').click(); await page.waitForTimeout(300);
+  log('المفضلة', 'نجمة الشريط تفتح المحفوظ', (await panel('quran').locator('.favs article').count()) === 1);
+  await page.reload(); await page.waitForTimeout(2200); await page.getByRole('tab', { name: TAB.quran }).click(); await panel('quran').locator('.fav-toggle').click(); await page.waitForTimeout(300);
+  log('المفضلة', 'تبقى المفضلة بعد إعادة الفتح', (await panel('quran').locator('.favs article').count()) === 1);
+  await panel('quran').locator('.favs .fav-btn').click();
+  log('المفضلة', 'إزالتها من المفضلة', (await panel('quran').locator('.favs article').count()) === 0);
   await page.getByRole('tab', { name: /حساب الجمل/ }).click(); await page.waitForTimeout(400);
   log('التثبيت', 'لا تثبيت في «حساب الجمل»', (await page.locator('.pin-btn:visible').count()) === 0);
 }

@@ -551,5 +551,7 @@ html[data-theme="dark"] .lib-actions .lib-dl, html[data-theme="dark"] .lib-actio
 .sym-word { font-weight: 700; color: var(--ink); text-align: center; max-width: 11rem; overflow-wrap: anywhere; }
 .pinwrap { display: grid; gap: .3rem; } .pins { padding-bottom: .6rem; border-bottom: 1px dashed var(--border); margin-bottom: .6rem; }
 .pins .pinwrap, .pins > article { border-inline-start: 3px solid var(--gold); padding-inline-start: .5rem; }
-.pin-btn { justify-self: end; display: inline-flex; align-items: center; gap: .35rem; height: 2rem; padding: 0 .8rem; border-radius: .6rem; border: 1px solid var(--border); background: var(--card); color: var(--ink); font: inherit; font-size: .8rem; cursor: pointer; }
-.pin-btn[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+.marks { justify-self: end; display: inline-flex; gap: .4rem; }
+.pin-btn, .fav-toggle { display: inline-flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; border-radius: .7rem; border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer; }
+.pin-btn[aria-pressed="true"], .fav-toggle[aria-expanded="true"] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+.fav-toggle { height: 3rem; width: 3rem; }
