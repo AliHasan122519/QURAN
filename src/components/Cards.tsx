@@ -135,7 +135,9 @@ export const ShahidCard = memo(function ShahidCard({ doc, matchType, matchedTerm
         <div className="card-ref">{doc.ref ? <div className="t">{doc.ref}</div> : null}</div>
         <MatchPill matchType={matchType} term={spelled(doc.text, matchedTerm)} />
       </div>
-      <div dir="rtl" className="poem-verse"><p className="poem-shatr"><Highlight text={a} words={words} /></p><p className="poem-shatr"><Highlight text={b ?? ''} words={words} /></p></div>
+      {b === undefined
+        ? <div dir="rtl" className="poem-full">{doc.text.split('\n\n').map((st, i) => <div key={i} className="poem-stanza">{st.split('\n').map((ln, j) => <p key={j} className="poem-line"><Highlight text={ln} words={words} /></p>)}</div>)}</div>
+        : <div dir="rtl" className="poem-verse"><p className="poem-shatr"><Highlight text={a} words={words} /></p><p className="poem-shatr"><Highlight text={b} words={words} /></p></div>}
       {(occasion || poet || variant || doc.source) && <div dir="rtl" className="takhrij shahid-info">
         {occasion && <p>يقال {occasion}.</p>}
         {poet && <p>القائل: {poet}</p>}
