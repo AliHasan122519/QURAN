@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { ArrowRight, Search, X } from 'lucide-react';
 import type { Doc } from '../lib/types';
 import { normalize } from '../lib/arabic';
 import { dialectVariants } from '../lib/dialect';
@@ -70,7 +70,7 @@ export function DreamsPanel({ title, docs, onClose, nested = false }: { title: s
       <div className="panel" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="panel-head" ref={top}>
           <div><h2>{title}</h2></div>
-          <button type="button" ref={close} className="drawer-x" aria-label="إغلاق" onClick={onClose}><X size={20} aria-hidden="true" /></button>
+          <button type="button" ref={close} className="drawer-x" aria-label={nested ? 'رجوع' : 'إغلاق'} onClick={onClose}>{nested ? <ArrowRight size={20} aria-hidden="true" /> : <X size={20} aria-hidden="true" />}</button>
         </div>
         <form className="sform" onSubmit={submit}>
           <div className="field">

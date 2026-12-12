@@ -69,7 +69,7 @@ await search('jami', 'قشطة'); log('الحالات', 'لا نتائج ← «�
 const allTxt = await page.evaluate(() => document.body.innerText);
 log('المصادر', 'لا أثر لصحيح البخاري/مسلم في الواجهة', !/صحيح البخاري|صحيح مسلم/.test(await page.locator('.hero, .tabs').allInnerTexts().then((a) => a.join(' '))));
 const dataReq = [...new Set(requests.filter((u) => /\/content\//.test(u)).map((u) => u.split('/').pop()))];
-log('المصادر', 'لا تُحمَّل بيانات سوى مصادر الموقع', dataReq.length > 0 && dataReq.every((f) => /^(quran|jami|amthal|alfiya|books|shawahid|jummal|tashbih|hikam|hikam_refs|emoji|assistant|favorites|ruaa|anbiya|muabbirun|qawaid|ruyahadith|muqaranat|kutubtabir|nazm|kutubfiras|about|manifest)\./.test(f)), dataReq.join(', '));
+log('المصادر', 'لا تُحمَّل بيانات سوى مصادر الموقع', dataReq.length > 0 && dataReq.every((f) => /^(quran|jami|amthal|alfiya|books|shawahid|jummal|tashbih|hikam|hikam_refs|emoji|favorites|ruaa|anbiya|muabbirun|qawaid|ruyahadith|muqaranat|kutubtabir|nazm|kutubfiras|about|manifest)\./.test(f)), dataReq.join(', '));
 
 // ---------- الألفية الوردية ----------
 await search('alfiya', 'الأسد'); const at = await panel('alfiya').innerText();
@@ -194,9 +194,9 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   log('القائمة الجانبية', 'قسم «رؤى عبّرت» ليس تبويباً (تبقى تسعة تبويبات)', (await page.getByRole('tab').count()) === 9 && !(await page.getByRole('tab', { name: /رؤى/ }).count()));
   await page.click('button.menu-toggle'); await page.waitForSelector('.drawer');
   log('القائمة الجانبية', 'تنفتح قائمة «المزيد» الجانبية وفيها زر «رؤى عبّرت»', (await page.locator('.drawer-head h2').innerText()) === 'المزيد' && (await page.locator('.drawer .drawer-item', { hasText: 'رؤى عبّرت' }).count()) === 1);
-  { const ics = await page.locator('.drawer .drawer-item .drawer-ic svg').count(), its = await page.locator('.drawer .drawer-item').count();
-    const kinds = await page.locator('.drawer .drawer-item .drawer-ic svg').evaluateAll((a) => a.map((x) => x.getAttribute('class') || ''));
-    log('القائمة الجانبية', 'لكل زر في «المزيد» أيقونة مصغّرة تعبّر عنه (حلم، أنبياء وصالحون، معبِّر، قواعد، أحاديث، مقارنة، حول)', its > 0 && ics === its && new Set(kinds).size === its, kinds.join(' | ')); }
+  { const ics = await page.locator('.drawer .drawer-item .drawer-ic img').count(), its = await page.locator('.drawer .drawer-item').count();
+    const kinds = await page.locator('.drawer .drawer-item .drawer-ic img').evaluateAll((a) => a.map((x) => x.getAttribute('src') || ''));
+    log('القائمة الجانبية', 'لكل زر في «المزيد» صورة أيقونية ملوّنة خاصة به وتُحمَّل فعلاً (حلم، أنبياء وصالحون، معبِّر، قواعد، أحاديث، مقارنة، حول)', its > 0 && ics === its && new Set(kinds).size === its && (await page.locator('.drawer .drawer-ic img').evaluateAll((a) => a.every((x) => x.complete && x.naturalWidth >= 200))), kinds.join(' | ')); }
   await page.screenshot({ path: 'tests/screenshots/drawer.png' });
   await page.keyboard.press('Escape'); await page.waitForTimeout(150);
   log('القائمة الجانبية', 'Escape يغلق القائمة', (await page.locator('.drawer').count()) === 0);
@@ -227,7 +227,7 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   await page.goto(URL_); await page.waitForFunction(() => document.querySelector('button.menu-toggle'), null, { timeout: 30000 }); await page.waitForTimeout(1200);
   await page.click('button.menu-toggle'); await page.waitForSelector('.drawer');
   const items = await page.locator('.drawer .drawer-item .drawer-label').allInnerTexts();
-  log('المزيد', 'اثنا عشر زراً أولها «المساعد الذكي»، بأسهم لا بعدّادات', items.join('|') === 'المساعد الذكي|المفضلة|رؤى عبّرت|رؤى الأنبياء والصالحين|المعبِّرون|قواعد علم التعبير|أحاديث الرؤيا|مقارنة المعبِّرين|كتب علم التعبير|نظم علم التعبير|كتب الفراسة|حول التطبيق' && (await page.locator('.drawer-count').count()) === 0 && (await page.locator('.drawer .drawer-go').count()) === 12, items.join('|'));
+  log('المزيد', 'أحد عشر زراً أولها «المفضلة»، بأسهم لا بعدّادات', items.join('|') === 'المفضلة|رؤى عبّرت|رؤى الأنبياء والصالحين|المعبِّرون|قواعد علم التعبير|أحاديث الرؤيا|مقارنة المعبِّرين|كتب علم التعبير|نظم علم التعبير|كتب الفراسة|حول التطبيق' && (await page.locator('.drawer-count').count()) === 0 && (await page.locator('.drawer .drawer-go').count()) === 11, items.join('|'));
   await page.locator('.drawer-item', { hasText: 'رؤى الأنبياء والصالحين' }).click(); await page.waitForSelector('.panel .dream-card');
   const first = await page.locator('.dream-card').first().innerText();
   log('رؤى الأنبياء والصالحين', 'أول بطاقة رؤيا يوسف من القرآن بنص المصحف ورقم الآية والمرجع', /صاحب الرؤيا: يوسف عليه السلام/.test(first) && /\[يوسف: 4\]/.test(first) && /المرجع: القرآن الكريم — سورة يوسف/.test(first) && (await page.locator('.dream-card').first().locator('.quran-inline').count()) > 0);
@@ -302,7 +302,7 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   await page.goto(URL_); await page.waitForFunction(() => document.querySelector('button.menu-toggle'), null, { timeout: 30000 }); await page.waitForTimeout(1200);
   await page.click('button.menu-toggle'); await page.waitForSelector('.drawer');
   const libItems = await page.locator('.drawer .drawer-item .drawer-label').allInnerTexts();
-  log('المزيد', 'اثنا عشر زراً: «المساعد الذكي» أولها، وقوائم الكتب (التعبير ثم النظم ثم الفراسة) قبل «حول التطبيق»', libItems.join('|') === 'المساعد الذكي|المفضلة|رؤى عبّرت|رؤى الأنبياء والصالحين|المعبِّرون|قواعد علم التعبير|أحاديث الرؤيا|مقارنة المعبِّرين|كتب علم التعبير|نظم علم التعبير|كتب الفراسة|حول التطبيق' && (await page.locator('.drawer .drawer-go').count()) === 12, libItems.join('|'));
+  log('المزيد', 'أحد عشر زراً: «المفضلة» أولها، وقوائم الكتب (التعبير ثم النظم ثم الفراسة) قبل «حول التطبيق»', libItems.join('|') === 'المفضلة|رؤى عبّرت|رؤى الأنبياء والصالحين|المعبِّرون|قواعد علم التعبير|أحاديث الرؤيا|مقارنة المعبِّرين|كتب علم التعبير|نظم علم التعبير|كتب الفراسة|حول التطبيق' && (await page.locator('.drawer .drawer-go').count()) === 11, libItems.join('|'));
   await page.locator('.drawer-item', { hasText: 'كتب علم التعبير' }).click(); await page.waitForSelector('.lib-tile'); await page.waitForTimeout(900);
   const tiles = page.locator('.lib-tile'); const nTiles = await tiles.count();
   const bx = []; for (let i = 0; i < nTiles; i++) bx.push(await tiles.nth(i).boundingBox());
@@ -450,42 +450,6 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   await page.keyboard.press('Escape'); await page.waitForTimeout(100);
 }
 {
-  // ---------- «المساعد الذكي»: أول خيار في «المزيد»، يجاوب من المراجع بلهجة سعودية ----------
-  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
-  await page.goto(URL_); await page.waitForFunction(() => document.querySelector('button.menu-toggle'), null, { timeout: 30000 }); await page.waitForTimeout(1500);
-  await page.click('button.menu-toggle'); await page.waitForSelector('.drawer');
-  log('المساعد الذكي', 'هو أول اختيار في قائمة «المزيد»', (await page.locator('.drawer .drawer-item').first().innerText()).includes('المساعد الذكي'));
-  await page.locator('.drawer-item', { hasText: 'المساعد الذكي' }).click(); await page.waitForSelector('.as-chat .as-bot');
-  const hello = await page.locator('.as-bot .as-text').first().innerText();
-  log('المساعد الذكي', 'يرحّب بلهجة سعودية دارجة ويقترح أسئلة', /هلا|حيّاك|يا هلا|أهلين|يحييك/.test(hello) && (await page.locator('.as-chip').count()) >= 3, hello);
-  await page.locator('.as-input').fill('وش فسروا الثعبان في الحلم'); await page.locator('.as-send').click(); await page.waitForSelector('.as-card', { timeout: 30000 });
-  const ans = await page.locator('.as-bot:not(.as-typing)').last().innerText();
-  log('المساعد الذكي', 'يجيب من المراجع: بطاقات فيها نص الكتاب ومصدره، ويقول إنه نقل لا فتوى', (await page.locator('.as-card').count()) >= 2 && (await page.locator('.as-card .as-where').first().innerText()).length > 3 && /ثعبان/.test(await page.locator('.as-card').first().innerText()) && /نقل|مو فتوى|مو تفسير|مو تعبير/.test(ans), ans.slice(0, 160));
-  await page.locator('.as-input').fill('كم صفحة كتاب المرقبة العليا'); await page.locator('.as-send').click(); await page.waitForFunction(() => document.querySelectorAll('.as-bot:not(.as-typing)').length >= 3 && /443/.test(document.querySelector('.as-chat').innerText), null, { timeout: 30000 });
-  log('المساعد الذكي', 'يجيب عن عدد صفحات كتاب بالاسم من معلومات الكتاب (443)', true);
-  await page.locator('.as-input').fill('وش سعر الذهب اليوم'); await page.locator('.as-send').click(); await page.waitForFunction(() => /ما لقيت|ما أجاوب|ما أقدر|المراجع/.test([...document.querySelectorAll('.as-bot:not(.as-typing) .as-text')].pop().innerText), null, { timeout: 30000 });
-  log('المساعد الذكي', 'ما يجيب إلا من المراجع: سؤال خارجها يرفضه بلطف', (await page.locator('.as-bot:not(.as-typing)').last().locator('.as-card').count()) === 0);
-  await page.locator('.as-input').fill('دور لي فصل مداواة النفوس في فهرس الأخلاق والسير'); await page.locator('.as-send').click(); await page.waitForFunction(() => document.querySelectorAll('.as-bot:not(.as-typing)').length >= 5, null, { timeout: 30000 });
-  const open1 = page.locator('.as-bot:not(.as-typing)').last().locator('.as-link').first();
-  log('المساعد الذكي', 'نتيجة الفهرس فيها زر يفتح الكتاب على الموضع نفسه', (await open1.count()) === 1 && (await page.locator('.as-bot:not(.as-typing)').last().locator('.as-link').count()) >= 1);
-  // لوحة المفاتيح: تضيق الشاشة المرئية، والمحادثة تنزل وحدها فيُرى آخر ما كُتب بلا إغلاق اللوحة
-  log('المساعد الذكي', 'لا عنوان فرعي تحت الاسم ولا سطر توضيحي أسفل المحادثة', (await page.locator('.as-panel .panel-sub').count()) === 0 && (await page.locator('.as-fine').count()) === 0);
-  await page.setViewportSize({ width: 390, height: 430 });
-  const seen = async (sel) => page.evaluate((q) => { const c = document.querySelector('.as-chat').getBoundingClientRect(); const e = [...document.querySelectorAll(q)].pop(); if (!e) return false; const r = e.getBoundingClientRect(); return r.top >= c.top - 2 && r.top <= c.bottom - 10; }, sel);
-  const inView = async () => page.evaluate(() => { const f = document.querySelector('.as-form').getBoundingClientRect(); return f.bottom <= window.innerHeight + 1 && f.top >= 0; });
-  await page.locator('.as-input').fill('ما حكم تعبير الرؤيا'); await page.locator('.as-send').click(); await page.waitForFunction(() => /مو مفتي|يرجع لأهل العلم/.test([...document.querySelectorAll('.as-bot:not(.as-typing) .as-text')].pop().innerText), null, { timeout: 30000 }); await page.waitForTimeout(900);
-  log('المساعد الذكي', 'بعد الإرسال والشاشة ضيقة (لوحة المفاتيح): يُرى أول جواب المساعد وصندوق الكتابة بلا تمرير يدوي', (await seen('.as-bot:not(.as-typing)')) && (await inView()));
-  await page.locator('.as-input').fill('الدليل من السنة'); await page.locator('.as-send').click(); await page.waitForFunction(() => /السنة النبوية/.test([...document.querySelectorAll('.as-bot:not(.as-typing) .as-text')].pop().innerText), null, { timeout: 30000 }); await page.waitForTimeout(900);
-  const tiersOk = await page.evaluate(() => [...document.querySelectorAll('.as-bot:not(.as-typing)')].pop().querySelectorAll('.as-tier').length === 1);
-  log('المساعد الذكي', 'متابعة «الدليل من السنة»: ترويسة واحدة للسنة وتُرى النتيجة الجديدة', tiersOk && (await seen('.as-bot:not(.as-typing)')) && (await inView()));
-  await page.locator('.as-input').fill('أنا أشوف أن الأحلام كلها ما لها معنى'); await page.locator('.as-send').click(); await page.waitForFunction(() => document.querySelectorAll('.as-after').length >= 1, null, { timeout: 30000 }); await page.waitForTimeout(900);
-  log('المساعد الذكي', 'نقاش الرأي: أدلة المسألة ثم سؤال للمتحدث، ويُرى الجواب الجديد', (await page.locator('.as-bot:not(.as-typing)').last().locator('.as-tier').count()) >= 2 && (await seen('.as-bot:not(.as-typing)')));
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.locator('.as-link').first().click(); await page.waitForSelector('.rd-text, iframe.rd-frame', { timeout: 20000 });
-  log('المساعد الذكي', 'زر «افتح في الكتاب» يفتح القارئ داخل التطبيق', true);
-  await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(200);
-}
-{
   // ---------- «حساب الجمل»: آخر خانة بين الخانات الرئيسية ----------
   await page.goto(URL_); await page.waitForTimeout(1500);
   const tabsNow = await page.locator('[role="tab"]').allInnerTexts();
@@ -577,7 +541,9 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   log('المفضلة', 'القائمة تعرض الخانة مع عددها (القرآن الكريم ١)', (await cat.count()) === 1 && /القرآن الكريم 1/.test(await cat.first().innerText()), await cat.allInnerTexts().then((a) => a.join('|')));
   await cat.first().click(); await page.waitForTimeout(300);
   log('المفضلة', 'الضغط على الخانة يعرض آياتها المحفوظة', (await page.locator('.favs-list article').count()) === 1);
-  await page.locator('.favs-list .fav-btn').click(); await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  log('المفضلة', 'داخل الخانة زر رجوع بدل الإغلاق، ويعيد إلى قائمة الخانات', (await page.getByRole('button', { name: 'رجوع' }).count()) >= 1 && (await page.getByRole('button', { name: 'إغلاق' }).count()) === 0);
+  await page.locator('.favs-list .fav-btn').click(); await page.getByRole('button', { name: 'رجوع' }).last().click(); await page.waitForTimeout(200);
+  log('المفضلة', 'الرجوع يعرض قائمة الخانات لا يغلق المفضلة', (await page.locator('.fav-cat, .drawer-empty').count()) >= 1);
   log('المفضلة', 'إزالة المحفوظ تفرغ الخانة من القائمة', (await page.locator('.favs-list article').count()) === 0);
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
   await page.getByRole('tab', { name: /حساب الجمل/ }).click(); await page.waitForTimeout(400);

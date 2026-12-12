@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { Menu, X, MoonStar, CloudMoon, Sparkles, BookUser, Scale, GitCompareArrows, ScrollText, Info, ChevronLeft, LibraryBig, Eye, Feather, Star } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { Menu, X, ChevronLeft } from 'lucide-react';
 
-/** a small icon that says what each button of the side menu is (a dream, the prophets and the righteous, the interpreters); a new list falls back to the moon */
-const ICONS: Record<string, LucideIcon> = { ruaa: CloudMoon, anbiya: Sparkles, muabbirun: BookUser, qawaid: Scale, muqaranat: GitCompareArrows, ruyahadith: ScrollText, kutubtabir: LibraryBig, nazm: Feather, kutubfiras: Eye, about: Info, favorites: Star };
+/** each button of the side menu has its own picture (public/icons/<id>.png, Microsoft Fluent Emoji 3D, MIT licence); a list without one shows the crescent */
+const ICON_IDS = new Set(['favorites', 'ruaa', 'anbiya', 'muabbirun', 'qawaid', 'muqaranat', 'ruyahadith', 'kutubtabir', 'nazm', 'kutubfiras', 'about']);
+const iconUrl = (id: string) => `${import.meta.env.BASE_URL}icons/${ICON_IDS.has(id) ? id : 'ruaa'}.png`;
 
 export interface DrawerItem { id: string; label: string; }
 
@@ -37,7 +37,7 @@ export function Drawer({ open, items, onPick, onClose }: { open: boolean; items:
         <nav className="drawer-list" aria-label="أقسام المزيد">
           {items.map((it) => (
             <button type="button" key={it.id} className="drawer-item" onClick={() => onPick(it.id)}>
-              <span className="drawer-ic" aria-hidden="true">{(() => { const Ic = ICONS[it.id] ?? MoonStar; return <Ic size={20} strokeWidth={1.9} />; })()}</span>
+              <span className="drawer-ic" aria-hidden="true"><img src={iconUrl(it.id)} alt="" width={44} height={44} loading="lazy" decoding="async" /></span>
               <span className="drawer-label">{it.label}</span>
               <ChevronLeft className="drawer-go" size={20} aria-hidden="true" />
             </button>

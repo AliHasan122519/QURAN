@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, X } from 'lucide-react';
 import type { Doc, Tab } from '../lib/types';
 import { toAr } from '../lib/format';
 import { topmost } from './DreamsPanel';
@@ -29,8 +29,8 @@ export function FavoritesPanel({ title, tabs, onClose }: { title: string; tabs: 
     <div ref={back} className="panel-back" onClick={onClose}>
       <div className="panel" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="panel-head">
-          <div>{cur && <button type="button" className="drawer-x" aria-label="رجوع" onClick={() => setOpen(null)}><ChevronRight size={20} aria-hidden="true" /></button>}<h2>{cur ? cur.label : title}</h2></div>
-          <button type="button" ref={close} className="drawer-x" aria-label="إغلاق" onClick={onClose}><X size={20} aria-hidden="true" /></button>
+          <div><h2>{cur ? cur.label : title}</h2></div>
+          <button type="button" ref={close} className="drawer-x" aria-label={cur ? 'رجوع' : 'إغلاق'} onClick={() => (cur ? setOpen(null) : onClose())}>{cur ? <ArrowRight size={20} aria-hidden="true" /> : <X size={20} aria-hidden="true" />}</button>
         </div>
         {!cur && <nav className="drawer-list" aria-label={title}>
           {withItems.map((t) => (

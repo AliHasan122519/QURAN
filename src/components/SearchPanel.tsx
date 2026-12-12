@@ -74,8 +74,8 @@ function Pinned({ doc, kind, card, on, onPin, fav, onFav }: { doc: Doc; kind: Ki
   const r = { hit: { id: doc.id, src: doc.src, ord: 0, score: 0, type: 'literal' as const }, doc, matchType: 'نصي' as const, matchedTerm: '' };
   return <div className="pinwrap">{cardOf(r, kind, card)}<PinButton on={on} onClick={onPin} fav={fav} onFav={onFav} /></div>;
 }
-type Card = 'hikam' | 'tashbih' | 'abjad' | 'meaning' | 'verse' | 'dream' | 'person' | 'rule' | 'about' | 'library' | 'assistant' | 'favorites';
-function Results({ res, kind, card, empty, has, toggle, favs }: { res: Lookup; kind: Kind; has: (d: Doc) => boolean; toggle: (d: Doc) => void; favs: { has: (d: Doc) => boolean; toggle: (d: Doc) => void }; card?: 'hikam' | 'tashbih' | 'abjad' | 'meaning' | 'verse' | 'dream' | 'person' | 'rule' | 'about' | 'library' | 'assistant' | 'favorites'; empty: string }) {
+type Card = 'hikam' | 'tashbih' | 'abjad' | 'meaning' | 'verse' | 'dream' | 'person' | 'rule' | 'about' | 'library' | 'favorites';
+function Results({ res, kind, card, empty, has, toggle, favs }: { res: Lookup; kind: Kind; has: (d: Doc) => boolean; toggle: (d: Doc) => void; favs: { has: (d: Doc) => boolean; toggle: (d: Doc) => void }; card?: 'hikam' | 'tashbih' | 'abjad' | 'meaning' | 'verse' | 'dream' | 'person' | 'rule' | 'about' | 'library' | 'favorites'; empty: string }) {
   if (!res.results.length) {
     return <div className="soft" role="status">{empty}{res.expansion?.terms.length ? <div className="also">تم البحث أيضاً عن: {res.expansion.terms.slice(0, 8).join('، ')}</div> : null}</div>;
   }

@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "version": 502,
- "updated": "2026-12-12T12:53:43Z",
+ "version": 503,
+ "updated": "2026-12-12T13:33:17Z",
  "apk": {
   "versionCode": 29951357,
   "url": "https://github.com/AliHasan122519/QURAN/releases/download/apk-latest/alboheth-quran.apk",
@@ -93,19 +93,6 @@
    "count": 1,
    "card": "hikam",
    "placeholder": "اكتب هنا"
-  },
-  {
-   "id": "assistant",
-   "label": "المساعد الذكي",
-   "kind": "generic",
-   "file": "assistant.json",
-   "sha256": "69e138b91d10d0fdf07cfe1cc0595a692c9af869b3ec1b959f35d8b674de8f34",
-   "count": 118,
-   "drawer": true,
-   "card": "assistant",
-   "menu": "المساعد الذكي",
-   "sub": "اسألني عن أي كتاب أو رمز، وأجاوبك من المراجع اللي في التطبيق بس.",
-   "placeholder": "اكتب سؤالك"
   },
   {
    "id": "favorites",
