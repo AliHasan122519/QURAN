@@ -18,7 +18,7 @@ export function TashbihPanel({ engine, ready, placeholder = 'اكتب هنا' }:
         <div className="field">
           <Layers size={20} className="field-ic" aria-hidden="true" />
           <label className="sr" htmlFor="q-tsh">{placeholder}</label>
-          <input id="q-tsh" value={q} dir="rtl" enterKeyHint="search" autoComplete="off" placeholder={placeholder} onChange={(e) => setQ(e.target.value)} />
+          <input id="q-tsh" name="field-tashbih" type="text" autoCorrect="off" autoCapitalize="off" spellCheck={false} data-lpignore="true" data-1p-ignore="true" data-form-type="other" value={q} dir="rtl" enterKeyHint="search" autoComplete="off" placeholder={placeholder} onChange={(e) => setQ(e.target.value)} />
         </div>
         <div className="form-row"><FavToggle open={showFav} onClick={() => setShowFav((v) => !v)} />
           <button type="submit" className="go" disabled={!q.trim() || !ready}><Search size={16} />ابحث</button>

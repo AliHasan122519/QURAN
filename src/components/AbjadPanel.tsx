@@ -13,7 +13,7 @@ export function AbjadPanel({ docs, placeholder = 'اكتب هنا' }: { docs: Do
         <div className="field">
           <Calculator size={20} className="field-ic" aria-hidden="true" />
           <label className="sr" htmlFor="q-jummal">{placeholder}</label>
-          <input id="q-jummal" value={q} dir="rtl" enterKeyHint="done" autoComplete="off" placeholder={placeholder} onChange={(e) => setQ(e.target.value)} />
+          <input id="q-jummal" name="field-jummal" type="text" autoCorrect="off" autoCapitalize="off" spellCheck={false} data-lpignore="true" data-1p-ignore="true" data-form-type="other" value={q} dir="rtl" enterKeyHint="done" autoComplete="off" placeholder={placeholder} onChange={(e) => setQ(e.target.value)} />
         </div>
       </form>
       {r.words.length > 0 && (

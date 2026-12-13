@@ -35,7 +35,7 @@ export function SymbolStrip({ load }: { load: (rel: string) => Promise<ArrayBuff
     <section className="sym-box" aria-label="الرموز">
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">{[...new Set(figs.map((f) => f.color).filter(Boolean))].map((c) => <filter key={c} id={filterId(c)} colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values={colorMatrix(c)} /></filter>)}</svg>
       <label className="sr" htmlFor="q-sym">اكتب هنا</label>
-      <div className="field"><Shapes size={20} className="field-ic" aria-hidden="true" /><input id="q-sym" dir="rtl" value={q} placeholder="اكتب هنا" autoComplete="off" enterKeyHint="done" onChange={(e) => setQ(e.target.value)} /></div>
+      <div className="field"><Shapes size={20} className="field-ic" aria-hidden="true" /><input id="q-sym" name="field-symbols" type="text" dir="rtl" autoCorrect="off" autoCapitalize="off" spellCheck={false} data-lpignore="true" data-1p-ignore="true" data-form-type="other" value={q} placeholder="اكتب هنا" autoComplete="off" enterKeyHint="done" onChange={(e) => setQ(e.target.value)} /></div>
       {figs.length > 0 && (
         <div className="sym-marquee" role="group" aria-live="polite" tabIndex={0}>
           <div className="sym-track">

@@ -38,7 +38,7 @@ export function SearchPanel({ tab, engine, state, retry }: { tab: Tab; engine: E
         <div className="field">
           <Search size={20} className="field-ic" aria-hidden="true" />
           <label className="sr" htmlFor={`q-${src}`}>{cfg.placeholder}</label>
-          <input id={`q-${src}`} ref={input} value={q} dir="rtl" enterKeyHint="search" inputMode="search" autoComplete="off" placeholder={cfg.placeholder} onChange={(e) => setQ(e.target.value)} />
+          <input id={`q-${src}`} name={`field-${src}`} type="text" autoCorrect="off" autoCapitalize="off" spellCheck={false} data-lpignore="true" data-1p-ignore="true" data-form-type="other" ref={input} value={q} dir="rtl" enterKeyHint="search" inputMode="search" autoComplete="off" placeholder={cfg.placeholder} onChange={(e) => setQ(e.target.value)} />
         </div>
         <div className="form-row">
           <FavToggle open={showFav} onClick={() => setShowFav((v) => !v)} />

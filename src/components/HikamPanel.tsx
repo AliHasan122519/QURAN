@@ -20,7 +20,7 @@ export function HikamPanel({ active, load, placeholder = 'اكتب هنا' }: { 
         <div className="field">
           <Quote size={20} className="field-ic" aria-hidden="true" />
           <label className="sr" htmlFor="q-hikam">{placeholder}</label>
-          <input id="q-hikam" value={q} dir="rtl" enterKeyHint="search" autoComplete="off" placeholder={placeholder} onChange={(e) => setQ(e.target.value)} />
+          <input id="q-hikam" name="field-hikam" type="text" autoCorrect="off" autoCapitalize="off" spellCheck={false} data-lpignore="true" data-1p-ignore="true" data-form-type="other" value={q} dir="rtl" enterKeyHint="search" autoComplete="off" placeholder={placeholder} onChange={(e) => setQ(e.target.value)} />
         </div>
         <div className="form-row"><FavToggle open={showFav} onClick={() => setShowFav((v) => !v)} /><button type="submit" className="go" disabled={!q.trim() || h === undefined}><Search size={16} />ابحث</button></div>
       </form>

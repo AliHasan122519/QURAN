@@ -514,6 +514,12 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   await page.goto(URL_); await page.waitForTimeout(2200);
   const sym = await page.locator('#q-sym').evaluate((e) => e.tagName + '|' + e.closest('.field')); 
   log('التثبيت', 'حقل الرموز حقل عادي مثل حقل البحث في بقية الخانات', /^INPUT\|/.test(sym) && (await page.locator('#q-sym').evaluate((e) => e.getBoundingClientRect().height)) < 70);
+  // حقل الرموز منفصل تماماً عن حقول الخانات: ما يُكتب في أحدهما لا يظهر في الآخر ولا يتكرر في الشريط
+  await page.locator('#q-sym').fill('عطر'); await page.waitForTimeout(500);
+  const symFigs = await page.locator('.sym-fig').count();
+  for (const [k, w] of [['quran', 'عطر'], ['amthal', 'عطر'], ['shawahid', 'عطر']]) { await page.getByRole('tab', { name: TAB[k] }).click(); await panel(k).locator('input').fill(w); await panel(k).locator('button.go').click(); await page.waitForTimeout(500); }
+  log('الرموز', 'البحث عن اللفظ في الخانات لا يكرر الرمز في الشريط العلوي ولا يغيّر حقله', (await page.locator('.sym-fig').count()) === symFigs && (await page.locator('#q-sym').inputValue()) === 'عطر');
+  await page.locator('#q-sym').fill('');
   await page.getByRole('tab', { name: TAB.quran }).click();
   await panel('quran').locator('input').fill('الجار'); await panel('quran').locator('button.go').click(); await panel('quran').locator('article').first().waitFor();
   const first = (await panel('quran').locator('article').first().innerText()).slice(0, 40);
