@@ -13,3 +13,4 @@
 - `nazm.jpg` — Divan of Sultan Husayn Mirza WDL6802.png — Public domain — Ḥusayn Bāyqarā, Sultan of Khorasan (1438-1506) — https://commons.wikimedia.org/wiki/File:Divan_of_Sultan_Husayn_Mirza_WDL6802.png
 - `kutubfiras.jpg` — Extreme close-up shot of the eye of Cuban news anchor Armando Ramirez Diaz.jpg — CC0 — Tomas Fernando Camargo — https://commons.wikimedia.org/wiki/File:Extreme_close-up_shot_of_the_eye_of_Cuban_news_anchor_Armando_Ramirez_Diaz.jpg
 - `about.jpg` — Quran, Tunisia.JPG — Public domain — Habib M'henni — https://commons.wikimedia.org/wiki/File:Quran,_Tunisia.JPG
+- `nabawi.jpg` — Medium shot of the Green Dome at The Prophet's Mosque (Al Masjid-e-Nabawi).jpg — CC0 — https://commons.wikimedia.org/wiki/File:Medium_shot_of_the_Green_Dome_at_The_Prophet%27s_Mosque_(Al_Masjid-e-Nabawi).jpg

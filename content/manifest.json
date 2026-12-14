@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "version": 506,
- "updated": "2026-12-12T22:40:05Z",
+ "version": 507,
+ "updated": "2026-12-14T01:24:23Z",
  "apk": {
   "versionCode": 29952920,
   "url": "https://github.com/AliHasan122519/QURAN/releases/download/apk-latest/alboheth-quran.apk",
@@ -173,6 +173,21 @@
    "l1": "الحديث",
    "l2": "",
    "sub": "من الصحيحين والترمذي وابن ماجه والموطأ"
+  },
+  {
+   "id": "nabawi",
+   "label": "ما عبّره النبي ﷺ",
+   "kind": "generic",
+   "file": "nabawi.json",
+   "sha256": "78e33db621ae89f00d8a0c298a05ddc8b196720baff9612c8728b9a171bc359c",
+   "count": 36,
+   "drawer": true,
+   "card": "rule",
+   "menu": "ما عبّره النبي ﷺ",
+   "placeholder": "اكتب هنا",
+   "unit": "حديثاً",
+   "l1": "الحديث",
+   "l2": ""
   },
   {
    "id": "muqaranat",
