@@ -44,7 +44,7 @@ export function FavoritesPanel({ title, tabs, onClose }: { title: string; tabs: 
         {cur && <div className="space favs-list">{(data[cur.id] ?? []).map((x) => (
           <div className="pinwrap" key={idOf(cur.id, x)}>
             {cur.id === 'hikam' ? <article className="verse-card hk-line"><p dir="rtl" className="hk-text">«{x.text}»</p><p dir="rtl" className="ist-src">{x.source}</p></article>
-              : cur.id === 'tashbih' ? <article className="verse-card tsh-line"><p dir="rtl" className="ist-text"><b className="ist-el">{x.symbol}</b> = {x.text}</p><p dir="rtl" className="ist-src">{x.source}</p></article>
+              : cur.id === 'tashbih' ? <article className="verse-card tsh-line"><p dir="rtl" className="ist-text"><b className="ist-el">{x.text.split("ــ")[0].trim()}</b> ــ {x.text.split("ــ").slice(1).join("ــ").trim()}</p><p dir="rtl" className="ist-src">{x.source}</p></article>
               : cardOf(asResult(x as Doc), cur.kind, cur.card)}
             <FavButton onClick={() => remove(cur.id, x)} />
           </div>))}</div>}

@@ -1,0 +1,12 @@
+import { suggest } from './core.js';
+let ok = 0, bad = 0; const check = (n, c) => { c ? ok++ : (bad++, console.log('FAIL', n)); };
+const fake = (status, content) => async (u, o) => ({ ok: status === 200, status, json: async () => ({ content }), _o: o });
+let seen; const spy = async (u, o) => { seen = { u, o }; return { ok: true, status: 200, json: async () => ({ content: [{ type: 'text', text: 'حجام ــ لأنه يرسم مسارات.\n- محراث ــ يشق السطر.\nمقدمة بلا فاصل\n**نافورة** ــ يخرج الحبر.' }] }) }; };
+let r = await suggest('قلم', { key: 'k', fetchImpl: spy });
+check('lines parsed', r.status === 200 && r.body.lines.length === 3 && r.body.lines[1] === 'محراث ــ يشق السطر.' && r.body.lines[2] === 'نافورة ــ يخرج الحبر.');
+check('key sent as header only', seen.o.headers['x-api-key'] === 'k' && !seen.o.body.includes('"k"') && /api\.anthropic\.com/.test(seen.u));
+check('empty q', (await suggest('', { key: 'k', fetchImpl: spy })).status === 400);
+check('long q', (await suggest('ا'.repeat(81), { key: 'k', fetchImpl: spy })).status === 400);
+check('no key', (await suggest('قلم', { fetchImpl: spy })).status === 500);
+check('upstream error', (await suggest('قلم', { key: 'k', fetchImpl: fake(429, []) })).status === 502);
+console.log(`SUMMARY: ${ok}/${ok + bad} passed`); process.exit(bad ? 1 : 0);

@@ -133,7 +133,7 @@ export function App() {
         </div>
         {tabs.map((t) => (
           <div key={t.id} role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={tab !== t.id}>
-            {t.card === 'abjad' ? <AbjadPanel docs={lists[t.id] ?? []} placeholder={t.placeholder} /> : t.card === 'hikam' ? <HikamPanel active={tab === t.id} load={loadFile} placeholder={t.placeholder} /> : t.card === 'tashbih' ? <TashbihPanel engine={engine} ready={states.books === 'ready'} placeholder={t.placeholder} /> : <SearchPanel tab={t} engine={engine} state={states[t.id] ?? 'loading'} retry={() => { setEngine(new Engine()); setAttempt((a) => a + 1); }} />}
+            {t.card === 'abjad' ? <AbjadPanel docs={lists[t.id] ?? []} placeholder={t.placeholder} /> : t.card === 'hikam' ? <HikamPanel active={tab === t.id} load={loadFile} placeholder={t.placeholder} /> : t.card === 'tashbih' ? <TashbihPanel api={t.api} placeholder={t.placeholder} /> : <SearchPanel tab={t} engine={engine} state={states[t.id] ?? 'loading'} retry={() => { setEngine(new Engine()); setAttempt((a) => a + 1); }} />}
           </div>
         ))}
       </section>

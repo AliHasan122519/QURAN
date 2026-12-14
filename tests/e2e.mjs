@@ -476,15 +476,21 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
     log('الحكم', 'كلمة «أمي» تُرجع حكماً فيها الأم/الوالدين، وتحت كل حكمة مصدرها', n >= 20 && /(أم|الأم|أمه|والد)/.test(txt) && (await hp.locator('.ist-src').first().innerText()).length > 3, String(n));
     await hp.locator('button.more').click(); log('الحكم', 'عرض المزيد يزيد النتائج', (await hp.locator('article').count()) > n);
   }
+  // خانة التشبيه: نموذج لغوي عبر وسيط؛ في الاختبار يُحقن عنوان وهمي في المانيفست ويُجاب عنه بأسطر ثابتة
+  const reqBodies = []; let apiHits = 0;
+  await page.route('**/content/manifest.json', async (route) => { const r = await route.fetch(); const m = await r.json(); const t = m.tabs.find((x) => x.id === 'tashbih'); t.api = 'https://tashbih.test/api'; await route.fulfill({ response: r, json: m }); });
+  await page.route('https://tashbih.test/api', async (route) => { apiHits++; const q = JSON.parse(route.request().postData()).q; reqBodies.push(q); if (q === 'خطأ') return route.fulfill({ status: 502, contentType: 'application/json', body: '{}' });
+    await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ lines: Array.from({ length: 30 }, (_, i) => `نظير${i} ــ لأن ${q} يشبهه في الوجه ${i}.`) }) }); });
+  await page.goto(URL_); await page.waitForTimeout(1500);
   await page.locator('[role="tab"]', { hasText: 'التشبيه' }).click(); await page.waitForTimeout(300);
   const tp = page.locator('#panel-tashbih');
-  await page.waitForFunction(() => !document.querySelector('#panel-tashbih button.go[disabled]') || true, null, { timeout: 5000 });
-  await tp.locator('input').fill('قلم ـ بيض'); await page.waitForFunction(() => document.querySelector('#panel-tashbih input').value.length > 0);
-  await page.waitForFunction(() => !document.querySelector('#panel-tashbih button.go').disabled, null, { timeout: 90000 });
-  await tp.locator('button.go').click(); await tp.locator('.tsh-line').first().waitFor({ timeout: 30000 });
+  await tp.locator('input').fill('قلم ـ بيض'); await tp.locator('button.go').click(); await tp.locator('.tsh-line').first().waitFor({ timeout: 30000 });
   const heads = await tp.locator('.group-title').allInnerTexts();
-  log('التشبيه', 'لكل رمز قسم بعدد أسطره، وكل سطر «الرمز = ما قيل فيه» ومصدره', heads.length === 2 && (await tp.locator('.tsh-line .ist-el').first().innerText()) === 'قلم' && (await tp.locator('.tsh-line .ist-src').count()) === (await tp.locator('.tsh-line').count()) && (await tp.locator('.hint, .panel-sub').count()) === 0, heads.join(' | '));
+  log('التشبيه', 'كل رمز يُرسل وحده إلى الوسيط، ولكل رمز قسم، والأسطر «النظير ــ وجه الشبه» تحت عنوان «تداعيات وتشبيهات استكشافية»', reqBodies.sort().join('|') === 'بيض|قلم' && heads[0] === 'تداعيات وتشبيهات استكشافية' && heads.length === 3 && (await tp.locator('.tsh-line .ist-el').first().innerText()) === 'نظير0' && /ــ/.test(await tp.locator('.tsh-line .ist-text').first().innerText()), heads.join(' | ') + ' / ' + reqBodies);
   log('التشبيه', 'تُعرض أول ٢٥ سطراً لكل رمز ثم «عرض المزيد»', (await tp.locator('.tsh-line').count()) <= 50 && (await tp.locator('button.more').count()) >= 1);
+  await tp.locator('input').fill('خطأ'); await tp.locator('button.go').click(); await tp.getByText('تعذّر الاتصال.').waitFor({ timeout: 10000 });
+  log('التشبيه', 'تعذّر الوسيط يُظهر «تعذّر الاتصال» دون انهيار', (await tp.locator('.tsh-line').count()) === 0);
+  await page.unroute('**/content/manifest.json'); await page.unroute('https://tashbih.test/api');
   await page.goto(URL_); await page.waitForTimeout(800);
 }
 {
