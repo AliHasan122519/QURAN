@@ -37,6 +37,16 @@ export function App() {
   const [lists, setLists] = useState<Record<SourceId, Doc[]>>({});   // the content of the tabs that live in the side menu instead of the tab bar
   const content = useRef<Content | null>(null);
   useEffect(() => { tabNow.current = tab; }, [tab]);
+  // Enter in any text field closes the keyboard (the field loses focus after its own search ran), like the rest of the fields
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (e.key !== 'Enter' || e.isComposing || !t || t.tagName !== 'INPUT') return;
+      const type = (t as HTMLInputElement).type; if (type !== 'text' && type !== 'search') return;
+      setTimeout(() => t.blur(), 0);
+    };
+    document.addEventListener('keydown', onKey); return () => document.removeEventListener('keydown', onKey);
+  }, []);
   const loadFile = useCallback((rel: string) => loadContentFile(content.current, rel), []);          // the text of a book of the reader (opened on demand)
   const lastCheck = useRef(Date.now());
 

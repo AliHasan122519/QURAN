@@ -515,6 +515,16 @@ log('الأخطاء', 'لا أخطاء JavaScript في وحدة التحكم', e
   await page.locator('#q-sym').fill(''); await page.waitForTimeout(200);
   log('شريط الرموز', 'إذا فرغ الحقل لا تبقى أشكال', (await page.locator('.sym-fig').count()) === 0);
 }
+// ---------- Enter يغلق لوحة المفاتيح في كل الحقول ----------
+{
+  await page.goto(URL_); await page.waitForTimeout(1500);
+  const res = [];
+  for (const k of ['quran', 'amthal', 'shawahid']) { await page.getByRole('tab', { name: TAB[k] }).click(); const inp = panel(k).locator('input'); await inp.fill('عطر'); await inp.press('Enter'); await page.waitForTimeout(400); res.push(await page.evaluate(() => document.activeElement?.tagName)); }
+  await page.getByRole('tab', { name: 'الحكم' }).click(); const hi = page.locator('#panel-hikam input'); await hi.fill('أمي'); await hi.press('Enter'); await page.waitForTimeout(400); res.push(await page.evaluate(() => document.activeElement?.tagName));
+  await page.getByRole('tab', { name: 'التشبيه' }).click(); const ti = page.locator('#panel-tashbih input'); await ti.fill('قلم'); await ti.press('Enter'); await page.waitForTimeout(400); res.push(await page.evaluate(() => document.activeElement?.tagName));
+  await page.getByRole('tab', { name: 'حساب الجمل' }).click(); const ji = page.locator('#panel-jummal input'); await ji.fill('علي'); await ji.press('Enter'); await page.waitForTimeout(400); res.push(await page.evaluate(() => document.activeElement?.tagName));
+  log('لوحة المفاتيح', 'الضغط على Enter في أي حقل يُفقده التركيز فتُغلق لوحة المفاتيح (القرآن، الأمثال، الشعر، الحكم، التشبيه، حساب الجمل)', res.every((x) => x !== 'INPUT'), res.join());
+}
 // ---------- التثبيت ----------
 {
   await page.goto(URL_); await page.waitForTimeout(2200);
