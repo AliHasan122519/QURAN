@@ -76,6 +76,12 @@ export class Engine {
     for (const k of queryKeys(w)) { const s = this.skel.get(k); if (s && s.size < 800) for (const x of s) out.add(x); }
     return out;
   }
+  /** words of the same two-strong-letter root (لحية، لحى، لحاها، ملتحي): found by the «^» keys only */
+  private rootWords(w: string): Set<string> {
+    const out = new Set<string>();
+    for (const k of queryKeys(w)) if (k[0] === '^') { const s = this.skel.get(k); if (s && s.size < 800) for (const x of s) out.add(x); }
+    return out;
+  }
   /** the word as typed (and its Uthmani variant) plus the same word with attached clitic particles (و/ف/ب/ك/ل/ال…).
    *  The article is NOT removed from the query: like the original site, «الصبر» is looked up as typed. */
   private exactForms(w: string): Set<string> {
@@ -127,7 +133,8 @@ export class Engine {
     const exactSets = terms.map((t) => this.exactForms(t));
     const textSets = terms.map((t, k) => { const set = new Set(exactSets[k]); for (const w of this.vocab.keys()) if (!set.has(w) && refTextMatch(w, t)) set.add(w); return set; });
     const derivedSets = terms.map((t) => this.derivedWords(t));
-    const highlight = new Set<string>(); for (const s of textSets) for (const w of s) highlight.add(w); for (const s of derivedSets) for (const w of s) highlight.add(w);
+    const rootSets = terms.map((t) => this.rootWords(t));
+    const highlight = new Set<string>(); for (const s of textSets) for (const w of s) highlight.add(w); for (const s of derivedSets) for (const w of s) highlight.add(w); for (const s of rootSets) for (const w of s) highlight.add(w);
     const hits: Hit[] = [];
     const phrase = terms.join(' ');
     const root = terms.length === 1 ? approxRoot(terms[0]) : '';
@@ -140,13 +147,15 @@ export class Engine {
       const exactDocs = this.intersect(exactPer);
       const textDocs = this.intersect(textPer);
       const derivedDocs = this.intersect(derivedPer);
-      const all = new Set<number>([...derivedDocs, ...textDocs]);
+      const rootDocs = this.intersect(terms.map((_, k) => this.union(ix, new Set([...rootSets[k], ...textSets[k]]))));
+      const all = new Set<number>([...derivedDocs, ...textDocs, ...rootDocs]);
       for (const i of all) {
         const d = ix.docs[i]; let type: MatchType; let score: number;
         const isExact = exactDocs.has(i);
         if (literal && unify(d.text).includes(literal)) { type = 'literal'; score = 1000; }
         else if (isExact) { type = 'normalized'; score = 600 + (terms.length > 1 && this.hasPhrase(ix, i, phrase) ? 150 : 0); }
         else if (textDocs.has(i)) { type = 'textual'; score = 450; }
+        else if (rootDocs.has(i)) { type = 'normalized'; score = 460; }      // another form of the same word (لحية ← لحاها، ملتحي): a direct result, after the exact ones
         else { type = 'derived'; score = 300; }
         score += Math.max(0, 60 - ix.norm[i].length / 12);        // shorter texts that contain the term rank a little higher
         score += KIND_WEIGHT[this.kinds.get(src) ?? 'generic'];                                   // on ties: the Qur'an first

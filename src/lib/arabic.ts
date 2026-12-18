@@ -41,6 +41,17 @@ export function queryStem(w: string): string {
   for (const a of ARTICLES) if (w.startsWith(a) && w.length - a.length >= 2) return w.slice(a.length);
   return w;
 }
+/** Words whose root has only two strong letters and a weak third one (لحية، لحى، لحاها، ملتحي، التحى): the skeleton is too short to be a key,
+ *  so a key of the two strong letters is made for the shapes that clearly end in a weak letter (CCاو/ي/ه, CCيت, and the افتعال shape C ت C + weak). */
+const STRONG = /[^اويءه]/;
+export function defectKey(stem: string): string | null {
+  const n = stem.length; if (n < 3 || n > 6) return null;
+  const c = (i: number) => STRONG.test(stem[i]);
+  if (n <= 5 && c(0) && c(1) && /^(?:[اوي]|يه)$/.test(stem.slice(2))) return '^' + stem[0] + stem[1];
+  if (n === 4 && c(0) && c(1) && /^[اوي]ت$/.test(stem.slice(2))) return '^' + stem[0] + stem[1];
+  if (n >= 4 && n <= 5 && c(0) && stem[1] === 'ت' && c(2) && /^(?:[اوي]|يه)$/.test(stem.slice(3))) return '^' + stem[0] + stem[2];
+  return null;
+}
 /** Keys under which a vocabulary word is filed: every plausible prefix/suffix stripping ('x:' exact stem, '~' skeleton). */
 export function stemKeys(w: string): string[] {
   const out = new Set<string>();
@@ -54,6 +65,7 @@ export function stemKeys(w: string): string[] {
       out.add('x:' + stem);
       const sk = skeleton(stem);
       if (sk.length >= 3) out.add('~' + sk);
+      if (!(p === 'ا' && w.startsWith('ال'))) { const dk = defectKey(stem); if (dk) out.add(dk); }      // «الحي» is the article + «حي», not «ا» + «لحي»
     }
   }
   return [...out];
@@ -62,6 +74,7 @@ export function stemKeys(w: string): string[] {
 export function queryKeys(w: string): string[] {
   const r = queryStem(w); const keys = ['x:' + r]; const sk = skeleton(r);
   if (sk.length >= 3) keys.push('~' + sk);
+  for (const cand of [r, ...(/^[ميتا]/.test(r) ? [r.slice(1)] : [])]) { const dk = defectKey(cand); if (dk && !keys.includes(dk)) keys.push(dk); }
   return keys;
 }
 /** Approximate root shown to the user: weak-letter skeleton of the query stem, only when it has 3 letters. */
