@@ -69,12 +69,12 @@ function DigitalHadith({ doc, matchType, matchedTerm, words }: P) {
   return (
     <article className="verse-card" data-src="hadith" data-match={matchType}>
       <div className="card-top">
-        <div className="card-ref"><div className="t">{doc.number ? `حديث رقم ${toAr(doc.number)}` : doc.grade === 'معلق' ? 'حديث معلَّق' : 'حديث'}</div><div className="s">{doc.ref}</div></div>
+        <div className="card-ref"><div className="t">{doc.number ? `حديث رقم ${toAr(doc.number)}` : doc.grade === 'معلق' ? 'حديث معلَّق' : doc.grade === 'ترجمة' ? 'من ترجمة الباب' : 'حديث'}</div><div className="s">{doc.ref}</div></div>
         <MatchPill matchType={matchType} term={spelled(doc.text, matchedTerm)} />
       </div>
       <p dir="rtl" className="hadith-text"><Highlight text={doc.text} words={words} /></p>
       <p dir="rtl" className="takhrij">{doc.takhrij}</p>
-      <p dir="rtl" className="ruling" data-grade={doc.grade}><b>خلاصة حكم الحديث:</b> {doc.grade === 'معلق' ? 'معلَّق (بلا سند متصل في هذا الموضع)' : GRADE_KEY[doc.grade!]}</p>
+      {doc.grade !== 'ترجمة' && <p dir="rtl" className="ruling" data-grade={doc.grade}><b>خلاصة حكم الحديث:</b> {doc.grade === 'معلق' ? 'معلَّق (بلا سند متصل في هذا الموضع)' : GRADE_KEY[doc.grade!]}</p>}
       {doc.explanation && <>
         <button type="button" className="sharh" aria-expanded={open} onClick={() => setOpen((v) => !v)}>السند</button>
         {open && <p dir="rtl" className="hadith-text isnad">{doc.explanation}</p>}

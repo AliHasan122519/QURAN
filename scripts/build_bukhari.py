@@ -20,25 +20,34 @@ def parse():
             t = clean(' '.join(cur['paras'])); t = re.sub(r'«\d+ - ', '«', t); t = re.sub(r'\s*\[\s*[\d،,\s/\-]+\]', '', t).strip()
             if len(t) > 3: rows.append([cur['num'], t, cur['kitab'], cur['bab'], cur['kind']])
         cur = None
+    mark = None                                                  # rows there were when the current chapter heading appeared
+    def lone():                                                  # a chapter title with no matter under it is still text of the book
+        nonlocal mark
+        if mark is not None and len(rows) == mark and len(bab) > 4: rows.append([None, bab, kitab, bab, 't'])
+        mark = None
     for l in L[i0:]:
         l = re.sub(r'^(#? ?|~~)PageV\d+P\d+\s*', r'\1', l)
         if l.strip() in ('#', '~~', '', '### |') or re.match(r'^# \d+ - ?$', l): continue        # «# 1162 -»: the extra numbers of a hadith printed once
-        if re.match(r'^### \| \[\s*ص', l): brk = True; continue
+        if re.match(r'^### \| \[\s*(?:ص|تعليق)', l): brk = True; continue      # page marks and the modern editor's note marks are not the book
         m = re.match(r'^### \| (\d+) - ?$', l)
         if m: flush(); cur = {'num': int(m.group(1)), 'paras': [], 'kitab': kitab, 'bab': bab, 'kind': 'h'}; head = None; brk = False; continue
         m = re.match(r'^### \$ \d+ - ?(.*)$', l)
-        if m: flush(); kitab = clean(m.group(1)); bab = ''; head = None; brk = False; continue
+        if m: flush(); lone(); kitab = clean(m.group(1)); bab = ''; head = None; brk = False; continue
         m = re.match(r'^### \| (.+)$', l) or re.match(r'^# (باب(?:[ :].*)?)$', l)
-        if m: flush(); bab = clean(m.group(1)); head = bab; brk = False; continue
-        if not kitab and re.match(r'^# كتاب ', l): kitab = clean(l[2:]); continue     # a book whose title is printed on the next line
+        if m: flush(); lone(); bab = clean(m.group(1)); head = bab; brk = False; mark = len(rows); continue
+        if not kitab and re.match(r'^# كتاب ', l): kitab = clean(l[2:]); continue
+        if cur is not None and re.match(r'^# (?:(?:سورة|أبواب) .{0,60}|سورة|بسم الله الرحمن الرحيم)$', l):    # a surah's (or group's) heading inside a book: what follows is not part of the hadith above it
+            flush(); lone(); bab = '' if l.endswith('الرحيم') else clean(l[2:]).strip(' "«:'); head = None; brk = False; continue     # a book whose title is printed on the next line
         para = l.startswith('# '); body = l[2:] if para or l.startswith('~~') else l
+        if head is not None and bab.count('{') > bab.count('}'):          # a heading cut inside a quoted verse goes on in the next line
+            bab = head = clean(bab + ' ' + body); brk = False; continue
         if head is not None and brk: bab = clean(head + ' ' + body); head = None; brk = False; continue
         head = None; brk = False
         if para and re.match(HADDATHA, body) and (cur is None or cur['kind'] == 't'):     # a hadith the text prints without a number
             flush(); cur = {'num': None, 'paras': [], 'kitab': kitab, 'bab': bab, 'kind': 'h'}
         elif cur is None: cur = {'num': None, 'paras': [], 'kitab': kitab, 'bab': bab, 'kind': 't'}
         cur['paras'].append(body)
-    flush(); return rows
+    flush(); lone(); return rows
 
 PB = r'(?:رسول الله|النبي|نبي الله) صلى الله عليه (?:و)?سلم'
 RD = r'رضي الله (?:تعالى )?عن(?:هما|هم|ها|ه)'
@@ -113,8 +122,9 @@ def main():
             text = t
             if re.search(PB, bab) and '«' in bab and (kitab, bab) not in titles: text = f'{bab} — {t}'; titles.add((kitab, bab))
             bare = re.sub(r'﴿[^﴾]*﴾(?:\s*\[[^\]]*\])?', ' ', text)
-            if not (re.search(PB, bare) or '«' in bare): continue
-            out.append([0, ref, text, 'ذكره البخاري في ترجمة الباب', [], 'معلق', 'v', 0, 0, '']); continue
+            if re.search(PB, bare) or '«' in bare: out.append([0, ref, text, 'ذكره البخاري في ترجمة الباب', [], 'معلق', 'v', 0, 0, ''])
+            else: out.append([0, ref, text, 'من ترجمة الباب في صحيح البخاري', [], 'ترجمة', 'v', 0, 0, ''])      # verses, sayings and titles: part of the book, with no ruling
+            continue
         cut = split(t)
         if cut: matn, name, raised = cut; tk = f'رواه البخاري عن {name}' + (' عن النبي ﷺ' if raised else '')
         else: matn, tk = t, 'رواه البخاري'
@@ -127,7 +137,7 @@ def main():
             out.insert(at, [0, ref, bab, 'ذكره البخاري في ترجمة الباب', [], 'معلق', 'v', 0, 0, ''])
     number_unprinted(out)
     CL.publish_file('hadith/bukhari.json', {'h': out})
-    print('entries', len(out), 'numbered', sum(r[8] > 0 for r in out), "mu'allaq", sum(r[5] == 'معلق' for r in out), 'split', sum(r[3].startswith('رواه البخاري عن') for r in out))
+    print('entries', len(out), 'tarjama', sum(r[5] == 'ترجمة' for r in out), 'numbered', sum(r[8] > 0 for r in out), "mu'allaq", sum(r[5] == 'معلق' for r in out), 'split', sum(r[3].startswith('رواه البخاري عن') for r in out))
     return rows
 
 FAW = os.environ.get('BUKHARI_NUMBERS', '')         # optional: a second digital copy, used only to number the hadith the first one prints without a number
@@ -139,7 +149,7 @@ def number_unprinted(out):
     have = {r[8] for r in out if r[8]}
     free = [(int(h['hadithnumber']), grams(h['text'])) for h in json.load(open(FAW, encoding='utf8'))['hadiths'] if h['text'] and h['hadithnumber'] == int(h['hadithnumber']) and int(h['hadithnumber']) not in have]
     for r in out:
-        if r[8] or r[5] == 'معلق': continue
+        if r[8] or r[5] != 'صح': continue
         g = grams(r[9] or r[2])
         if not g: continue
         best = max(free, key=lambda f: len(f[1] & g) / max(1, min(len(f[1]), len(g))), default=None)
