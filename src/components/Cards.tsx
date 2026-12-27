@@ -46,6 +46,7 @@ export const VerseCard = memo(function VerseCard({ doc, matchType, matchedTerm, 
 
 export const HadithCard = memo(function HadithCard({ doc, matchType, matchedTerm, words }: P) {
   const grade = doc.grade ? GRADE_KEY[doc.grade] : '';
+  if (!doc.page) return <DigitalHadith {...{ doc, matchType, matchedTerm, words, hit: undefined as never }} />;      // al-Bukhari: a digital text, no printed page
   return (
     <article className="verse-card" data-src="hadith" data-match={matchType}>
       <div className="card-top">
@@ -61,6 +62,26 @@ export const HadithCard = memo(function HadithCard({ doc, matchType, matchedTerm
     </article>
   );
 });
+
+/** A hadith of al-Bukhari, laid out as those of al-Jami: the text, who narrated it, the ruling; «السند» shows it whole with its chain. */
+function DigitalHadith({ doc, matchType, matchedTerm, words }: P) {
+  const [open, setOpen] = useState(false);
+  return (
+    <article className="verse-card" data-src="hadith" data-match={matchType}>
+      <div className="card-top">
+        <div className="card-ref"><div className="t">{doc.number ? `حديث رقم ${toAr(doc.number)}` : doc.grade === 'معلق' ? 'حديث معلَّق' : 'حديث'}</div><div className="s">{doc.ref}</div></div>
+        <MatchPill matchType={matchType} term={spelled(doc.text, matchedTerm)} />
+      </div>
+      <p dir="rtl" className="hadith-text"><Highlight text={doc.text} words={words} /></p>
+      <p dir="rtl" className="takhrij">{doc.takhrij}</p>
+      <p dir="rtl" className="ruling" data-grade={doc.grade}><b>خلاصة حكم الحديث:</b> {doc.grade === 'معلق' ? 'معلَّق (بلا سند متصل في هذا الموضع)' : GRADE_KEY[doc.grade!]}</p>
+      {doc.explanation && <>
+        <button type="button" className="sharh" aria-expanded={open} onClick={() => setOpen((v) => !v)}>السند</button>
+        {open && <p dir="rtl" className="hadith-text isnad">{doc.explanation}</p>}
+      </>}
+    </article>
+  );
+}
 
 export const PoemCard = memo(function PoemCard({ doc, matchType, matchedTerm, words, plain }: P & { plain?: boolean }) {
   return (

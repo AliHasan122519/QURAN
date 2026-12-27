@@ -11,13 +11,14 @@ import { FavoritesPanel } from './components/FavoritesPanel';
 import { AboutPanel } from './components/AboutPanel';
 import { LibraryPanel } from './components/LibraryPanel';
 import { Engine } from './lib/engine';
-import { loadContent, loadTab, loadContentFile, prefetch, checkForUpdate, type Content } from './lib/data';
+import { BUKHARI, loadBukhari, loadContent, loadTab, loadContentFile, prefetch, checkForUpdate, type Content } from './lib/data';
 import type { Doc, Kind, Manifest, SourceId } from './lib/types';
 import { SearchPanel, type SourceState } from './components/SearchPanel';
 import { AbjadPanel } from './components/AbjadPanel';
 import { SymbolStrip } from './components/SymbolStrip';
 import { HikamPanel } from './components/HikamPanel';
 import { TashbihPanel } from './components/TashbihPanel';
+import { HadithSources } from './components/HadithSources';
 
 /** every dream with a named interpreter: the list of the books, and the Qur'an's and the Sunnah's own dreams of the second list (the passages of the books it repeats are not counted twice) */
 const dreamsOf = (lists: Record<string, Doc[]>): Doc[] => [...(lists.ruaa ?? []), ...(lists.anbiya ?? []).filter((d) => /^(?:القرآن|الجامع)/.test(d.source ?? ''))];
@@ -50,6 +51,18 @@ export function App() {
   const loadFile = useCallback((rel: string) => loadContentFile(content.current, rel), []);          // the text of a book of the reader (opened on demand)
   const lastCheck = useRef(Date.now());
 
+  // al-Bukhari is indexed when the user first chooses it
+  const openBukhari = useCallback(async () => {
+    const c = content.current; if (!c) return;
+    const set = (s: SourceState) => setStates((p) => ({ ...p, [BUKHARI.id]: s }));
+    set('loading');
+    try {
+      const docs = await loadBukhari(c);
+      if (!docs) { set('error'); return; }
+      await engine.addSource(BUKHARI.id, docs, BUKHARI.kind); await engine.finalize(); set('ready');
+    } catch { set('error'); }
+  }, [engine]);
+
   // 1) load the content in use (bundled, or a newer downloaded one) and index every tab
   useEffect(() => {
     let dead = false;
@@ -60,6 +73,7 @@ export function App() {
       if (dead) return;
       content.current = c; setManifest(c.manifest);
       setStates(Object.fromEntries(c.manifest.tabs.map((t) => [t.id, 'loading' as SourceState])));
+      if (document.querySelector('[data-sub="bukhari"]')) openBukhari();
       setTab((cur) => (c.manifest.tabs.some((t) => t.id === cur && !t.drawer) ? cur : c.manifest.tabs.find((t) => !t.drawer)?.id ?? cur));
       prefetch(c);
       // the order of indexing: the first tab, then the small lists of the side menu, then the rest; whichever tab the user opens meanwhile jumps the queue
@@ -104,13 +118,14 @@ export function App() {
   const tabs = all.filter((t) => !t.drawer);
   const side = all.filter((t) => t.drawer);
   const opened = side.find((t) => t.id === panel);
+  const hasBukhari = !!manifest?.files?.some((f) => f.file === BUKHARI.file);
   return (
     <main className="page">
       <ThemeToggle />
       {side.length > 0 && <MenuButton open={menu} onClick={() => setMenu(true)} />}
       <Drawer open={menu} items={side.map((t) => ({ id: t.id, label: t.menu ?? t.label }))} onPick={(id) => { setMenu(false); setPanel(id); }} onClose={() => setMenu(false)} />
       {opened && (opened.card === 'favorites'
-        ? <FavoritesPanel title={opened.label} tabs={tabs.filter((t) => t.card !== 'abjad')} onClose={() => setPanel(null)} />
+        ? <FavoritesPanel title={opened.label} tabs={[...tabs.filter((t) => t.card !== 'abjad'), ...(hasBukhari ? [BUKHARI] : [])]} onClose={() => setPanel(null)} />
         : opened.card === 'person'
         ? <PeoplePanel title={opened.label} people={lists[opened.id] ?? []} dreams={dreamsOf(lists)} onClose={() => setPanel(null)} />
         : opened.card === 'rule'
@@ -143,7 +158,10 @@ export function App() {
         </div>
         {tabs.map((t) => (
           <div key={t.id} role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={tab !== t.id}>
-            {t.card === 'abjad' ? <AbjadPanel docs={lists[t.id] ?? []} placeholder={t.placeholder} /> : t.card === 'hikam' ? <HikamPanel active={tab === t.id} load={loadFile} placeholder={t.placeholder} /> : t.card === 'tashbih' ? <TashbihPanel api={t.api} placeholder={t.placeholder} /> : <SearchPanel tab={t} engine={engine} state={states[t.id] ?? 'loading'} retry={() => { setEngine(new Engine()); setAttempt((a) => a + 1); }} />}
+            {t.card === 'abjad' ? <AbjadPanel docs={lists[t.id] ?? []} placeholder={t.placeholder} /> : t.card === 'hikam' ? <HikamPanel active={tab === t.id} load={loadFile} placeholder={t.placeholder} /> : t.card === 'tashbih' ? <TashbihPanel api={t.api} placeholder={t.placeholder} /> : t.id === 'jami' && hasBukhari ? <HadithSources state={states[BUKHARI.id]} load={openBukhari}
+              main={<SearchPanel tab={t} engine={engine} state={states[t.id] ?? 'loading'} retry={() => { setEngine(new Engine()); setAttempt((a) => a + 1); }} />}
+              bukhari={<SearchPanel key={attempt} tab={BUKHARI} engine={engine} state={states[BUKHARI.id] ?? 'loading'} retry={openBukhari} />} />
+            : <SearchPanel tab={t} engine={engine} state={states[t.id] ?? 'loading'} retry={() => { setEngine(new Engine()); setAttempt((a) => a + 1); }} />}
           </div>
         ))}
       </section>

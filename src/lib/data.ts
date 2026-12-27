@@ -65,6 +65,14 @@ export async function loadTab(tab: Tab, c: Content): Promise<Doc[] | null> {
   return g.h.map(([ref, text, explanation, source, by, who, extra], i) => ({ id: `${src}:${i}`, src, text, ref, explanation, source, by, who, extra }));
 }
 
+/** al-Bukhari: the second source of the hadith tab. An extra file of the content, so that earlier versions of the app ignore it. */
+export const BUKHARI: Tab = { id: 'bukhari', label: 'صحيح البخاري', kind: 'hadith', file: 'hadith/bukhari.json', sha256: null };
+export async function loadBukhari(c: Content): Promise<Doc[] | null> {
+  const buf = await loadContentFile(c, BUKHARI.file!); if (!buf) return null;
+  const j = parse<{ h: [number, string, string, string, string[], string, 'v', number, number, string][] }>(buf);
+  return j.h.map(([, ref, t, k, , g, tier, , n, full], i) => ({ id: `bukhari:${i}`, src: 'bukhari', text: t, page: 0, number: n, takhrij: k, grade: g, tier, ref, explanation: full || undefined }));
+}
+
 /** A file of the content that is not a tab (the text of a book of the reader): taken from the downloaded update, else from the copy bundled in the app when it is the right one, else downloaded now and kept. */
 export async function loadContentFile(c: Content | null, rel: string): Promise<ArrayBuffer | null> {
   const f = c?.manifest.files?.find((x) => x.file === rel); if (!f) return null;
