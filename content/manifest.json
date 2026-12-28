@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "version": 522,
- "updated": "2026-12-27T22:47:44Z",
+ "version": 523,
+ "updated": "2026-12-28T23:09:09Z",
  "apk": {
   "versionCode": 29974232,
   "url": "https://github.com/AliHasan122519/QURAN/releases/download/apk-latest/alboheth-quran.apk",
@@ -57,8 +57,8 @@
    "label": "الشعر",
    "kind": "generic",
    "file": "shawahid.json",
-   "sha256": "a3b7763a5f446a6426cd9647103d85785bdda0d90f9492f4b0b0251d3f46f19f",
-   "count": 14814,
+   "sha256": "3ed5d7eef986afdda2bbfa09585224263cb5e0fb82f2e7ab7ccfb48eacb3a400",
+   "count": 14815,
    "card": "verse",
    "smart": "full",
    "placeholder": "اكتب هنا",
